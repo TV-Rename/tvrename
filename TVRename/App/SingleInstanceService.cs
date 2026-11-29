@@ -120,6 +120,10 @@ internal class SingleInstanceService(Action<string[]> onArgumentsReceived)
             }
             onArgumentsReceived(data.Split(' '));
         }
+        catch (IOException ex)
+        {
+            Log.Warn(ex);
+        }
         catch (Exception ex)
         {
             Log.Error(ex);

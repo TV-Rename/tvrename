@@ -48,7 +48,14 @@ public partial class QuickRename : Form, IDialogParent
         }
         else
         {
-            childForm.ShowDialog(this);
+            if (IsDisposed || !IsHandleCreated)
+            {
+                childForm?.ShowDialog();
+            }
+            else
+            {
+                childForm?.ShowDialog(this);
+            }
         }
     }
 

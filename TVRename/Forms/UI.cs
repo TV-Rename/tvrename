@@ -245,7 +245,7 @@ public partial class UI : Form, IDialogParent
         }
         else
         {
-            if (IsDisposed)
+            if (IsDisposed || !IsHandleCreated)
             {
                 childForm?.ShowDialog();
             }
