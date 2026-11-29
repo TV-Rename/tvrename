@@ -168,12 +168,7 @@ namespace TVRename.Utility
 
         private FileMatchResult MatchInternal(string fileString, string folderString)
         {
-            if (show is null)
-            {
-                throw new InvalidOperationException("Show must be set before calling Match.");
-            }
-
-            if (show.UseAirDateMatch)
+            if (show is not null && show.UseAirDateMatch)
             {
                 var x = MatchUsingEpisodeDate(fileString);
                 if (x.IsMatch)
@@ -188,7 +183,7 @@ namespace TVRename.Utility
                 return y;
             }
 
-            if (show.UseEpNameMatch)
+            if (show is not null && show.UseEpNameMatch)
             {
                 var x = MatchUsingEpisodeName(fileString);
                 if (x.IsMatch)

@@ -334,7 +334,7 @@ public partial class AddEditSeasEpFinders : Form
                     continue; // move on
                 }
 
-                AddItemToListView(file.Name, new FileMatcher().SetRegEx(rel).Match(file,si));
+                AddItemToListView(file.Name, new FileMatcher().SetRegEx(rel).Match(file, si));
             }
         }
         else if (rdoTorrentQueue.Checked)
@@ -346,13 +346,13 @@ public partial class AddEditSeasEpFinders : Form
                     continue; // move on
                 }
 
-                AddItemToListView(filename, new FileMatcher().SetRegEx(rel).Match(filename,si));
+                AddItemToListView(filename, new FileMatcher().SetRegEx(rel).Match(filename, si));
             }
         }
         else
         {
             string testValue = txtTestString.Text;
-            AddItemToListView(testValue, new FileMatcher().SetRegEx(rel).Match(testValue,si));
+            AddItemToListView(testValue, new FileMatcher().SetRegEx(rel).Match(testValue, si));
         }
 
         lvPreview.EndUpdate();
