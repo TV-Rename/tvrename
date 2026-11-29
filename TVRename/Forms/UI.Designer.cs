@@ -293,7 +293,6 @@ namespace TVRename.Forms
             btnUpdateAvailable = new Button();
             tableLayoutPanel3 = new TableLayoutPanel();
             panel1 = new Panel();
-            testToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             tabMainUITabs.SuspendLayout();
             tbMyMovies.SuspendLayout();
@@ -344,7 +343,7 @@ namespace TVRename.Forms
             // menuStrip1
             // 
             menuStrip1.ImageScalingSize = new Size(20, 20);
-            menuStrip1.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, optionsToolStripMenuItem, toolsToolStripMenuItem, viewToolStripMenuItem, betaToolsToolStripMenuItem, helpToolStripMenuItem, testToolStripMenuItem });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, optionsToolStripMenuItem, toolsToolStripMenuItem, viewToolStripMenuItem, betaToolsToolStripMenuItem, helpToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Padding = new Padding(7, 2, 0, 2);
@@ -752,7 +751,7 @@ namespace TVRename.Forms
             // 
             quickstartGuideToolStripMenuItem.Image = (Image)resources.GetObject("quickstartGuideToolStripMenuItem.Image");
             quickstartGuideToolStripMenuItem.Name = "quickstartGuideToolStripMenuItem";
-            quickstartGuideToolStripMenuItem.Size = new Size(196, 22);
+            quickstartGuideToolStripMenuItem.Size = new Size(200, 26);
             quickstartGuideToolStripMenuItem.Text = "&Quickstart Guide";
             quickstartGuideToolStripMenuItem.Click += quickstartGuideToolStripMenuItem_Click;
             // 
@@ -760,90 +759,90 @@ namespace TVRename.Forms
             // 
             visitWebsiteToolStripMenuItem.Image = (Image)resources.GetObject("visitWebsiteToolStripMenuItem.Image");
             visitWebsiteToolStripMenuItem.Name = "visitWebsiteToolStripMenuItem";
-            visitWebsiteToolStripMenuItem.Size = new Size(196, 22);
+            visitWebsiteToolStripMenuItem.Size = new Size(200, 26);
             visitWebsiteToolStripMenuItem.Text = "&Visit Website";
             visitWebsiteToolStripMenuItem.Click += visitWebsiteToolStripMenuItem_Click;
             // 
             // visitSupportForumToolStripMenuItem
             // 
             visitSupportForumToolStripMenuItem.Name = "visitSupportForumToolStripMenuItem";
-            visitSupportForumToolStripMenuItem.Size = new Size(196, 22);
+            visitSupportForumToolStripMenuItem.Size = new Size(200, 26);
             visitSupportForumToolStripMenuItem.Text = "Visit Support Forum";
             visitSupportForumToolStripMenuItem.Click += visitSupportForumToolStripMenuItem_Click;
             // 
             // bugReportToolStripMenuItem
             // 
             bugReportToolStripMenuItem.Name = "bugReportToolStripMenuItem";
-            bugReportToolStripMenuItem.Size = new Size(196, 22);
+            bugReportToolStripMenuItem.Size = new Size(200, 26);
             bugReportToolStripMenuItem.Text = "Bug &Report";
             bugReportToolStripMenuItem.Click += bugReportToolStripMenuItem_Click;
             // 
             // toolStripSeparator7
             // 
             toolStripSeparator7.Name = "toolStripSeparator7";
-            toolStripSeparator7.Size = new Size(193, 6);
+            toolStripSeparator7.Size = new Size(197, 6);
             // 
             // requestANewFeatureToolStripMenuItem
             // 
             requestANewFeatureToolStripMenuItem.Name = "requestANewFeatureToolStripMenuItem";
-            requestANewFeatureToolStripMenuItem.Size = new Size(196, 22);
+            requestANewFeatureToolStripMenuItem.Size = new Size(200, 26);
             requestANewFeatureToolStripMenuItem.Text = "Request A New Feature";
             requestANewFeatureToolStripMenuItem.Click += requestANewFeatureToolStripMenuItem_Click;
             // 
             // buyMeADrinkToolStripMenuItem
             // 
             buyMeADrinkToolStripMenuItem.Name = "buyMeADrinkToolStripMenuItem";
-            buyMeADrinkToolStripMenuItem.Size = new Size(196, 22);
+            buyMeADrinkToolStripMenuItem.Size = new Size(200, 26);
             buyMeADrinkToolStripMenuItem.Text = "&Buy Me A Drink";
             buyMeADrinkToolStripMenuItem.Click += buyMeADrinkToolStripMenuItem_Click;
             // 
             // toolStripSeparator6
             // 
             toolStripSeparator6.Name = "toolStripSeparator6";
-            toolStripSeparator6.Size = new Size(193, 6);
+            toolStripSeparator6.Size = new Size(197, 6);
             // 
             // browserTestToolStripMenuItem
             // 
             browserTestToolStripMenuItem.Name = "browserTestToolStripMenuItem";
-            browserTestToolStripMenuItem.Size = new Size(196, 22);
+            browserTestToolStripMenuItem.Size = new Size(200, 26);
             browserTestToolStripMenuItem.Text = "Browser Test";
             browserTestToolStripMenuItem.Click += browserTestToolStripMenuItem_Click;
             // 
             // checkForNewVersionToolStripMenuItem
             // 
             checkForNewVersionToolStripMenuItem.Name = "checkForNewVersionToolStripMenuItem";
-            checkForNewVersionToolStripMenuItem.Size = new Size(196, 22);
+            checkForNewVersionToolStripMenuItem.Size = new Size(200, 26);
             checkForNewVersionToolStripMenuItem.Text = "Check For New Version";
             checkForNewVersionToolStripMenuItem.Click += checkForNewVersionToolStripMenuItem_Click;
             // 
             // toolStripSeparator8
             // 
             toolStripSeparator8.Name = "toolStripSeparator8";
-            toolStripSeparator8.Size = new Size(193, 6);
+            toolStripSeparator8.Size = new Size(197, 6);
             // 
             // logToolStripMenuItem
             // 
             logToolStripMenuItem.Name = "logToolStripMenuItem";
-            logToolStripMenuItem.Size = new Size(196, 22);
+            logToolStripMenuItem.Size = new Size(200, 26);
             logToolStripMenuItem.Text = "Log";
             logToolStripMenuItem.Click += logToolStripMenuItem_Click;
             // 
             // thanksToolStripMenuItem
             // 
             thanksToolStripMenuItem.Name = "thanksToolStripMenuItem";
-            thanksToolStripMenuItem.Size = new Size(196, 22);
+            thanksToolStripMenuItem.Size = new Size(200, 26);
             thanksToolStripMenuItem.Text = "Thanks";
             thanksToolStripMenuItem.Click += ThanksToolStripMenuItem_Click;
             // 
             // toolStripSeparator23
             // 
             toolStripSeparator23.Name = "toolStripSeparator23";
-            toolStripSeparator23.Size = new Size(193, 6);
+            toolStripSeparator23.Size = new Size(197, 6);
             // 
             // aboutToolStripMenuItem
             // 
             aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
-            aboutToolStripMenuItem.Size = new Size(196, 22);
+            aboutToolStripMenuItem.Size = new Size(200, 26);
             aboutToolStripMenuItem.Text = "About";
             aboutToolStripMenuItem.Click += aboutToolStripMenuItem_Click;
             // 
@@ -2410,13 +2409,6 @@ namespace TVRename.Forms
             panel1.Size = new Size(1555, 695);
             panel1.TabIndex = 12;
             // 
-            // testToolStripMenuItem
-            // 
-            testToolStripMenuItem.Name = "testToolStripMenuItem";
-            testToolStripMenuItem.Size = new Size(41, 20);
-            testToolStripMenuItem.Text = "test ";
-            testToolStripMenuItem.Click += testToolStripMenuItem_Click;
-            // 
             // UI
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -2741,6 +2733,5 @@ namespace TVRename.Forms
         private TabPage tpScheduleGuide;
         private ScheduleGuide scheduleGuide;
         private ImageList ilScheduleIcons;
-        private ToolStripMenuItem testToolStripMenuItem;
     }
 }
