@@ -9,10 +9,8 @@
 // All the processing and work should be done in here, nothing in UI.cs
 // Means we can run TVRename and do useful stuff, without showing any UI. (i.e. text mode / console app)
 
-using CefSharp.DevTools.FedCm;
 using Polly;
 using Polly.Retry;
-using TMDbLib.Objects.Movies;
 using TVRename.Forms;
 using TVRename.Forms.Tools;
 
@@ -1721,6 +1719,11 @@ public class TVDoc : IDisposable, IAsyncDisposable
     #region Region scanBlocking
     private readonly ConcurrentDictionary<string, ScanBlocker> scanBlockers = [];
     public bool CurrentlyBusy => !scanBlockers.IsEmpty; // This is set to true when scanning and indicates to other objects not to commence a scan of their own
+
+    internal bool CurrentlyFreeExceptFor(ScanBlocker token)
+    {
+        return scanBlockers.IsEmpty || (scanBlockers.Count ==1 && scanBlockers.ContainsKey(token.Reason));
+    }
 
     public class ScanBlocker(string reason, DateTime since)
     {
