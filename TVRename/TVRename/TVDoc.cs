@@ -9,10 +9,8 @@
 // All the processing and work should be done in here, nothing in UI.cs
 // Means we can run TVRename and do useful stuff, without showing any UI. (i.e. text mode / console app)
 
-using CefSharp.DevTools.FedCm;
 using Polly;
 using Polly.Retry;
-using TMDbLib.Objects.Movies;
 using TVRename.Forms;
 using TVRename.Forms.Tools;
 
