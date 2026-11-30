@@ -1720,6 +1720,11 @@ public class TVDoc : IDisposable, IAsyncDisposable
     private readonly ConcurrentDictionary<string, ScanBlocker> scanBlockers = [];
     public bool CurrentlyBusy => !scanBlockers.IsEmpty; // This is set to true when scanning and indicates to other objects not to commence a scan of their own
 
+    internal bool CurrentlyFreeExceptFor(ScanBlocker token)
+    {
+        return scanBlockers.IsEmpty || (scanBlockers.Count ==1 && scanBlockers.ContainsKey(token.Reason));
+    }
+
     public class ScanBlocker(string reason, DateTime since)
     {
         internal string Description => $"'{Reason}' since {Since:t}";

@@ -2730,30 +2730,36 @@ public partial class UI : Form, IDialogParent
     private async Task DoPrefs(bool scanOptions)
     {
         MoreBusy(); // no background download while preferences are open!
-        var token = mDoc.PreventAutoScan("Preferences are open");
+        TVDoc.ScanBlocker token = mDoc.PreventAutoScan("Preferences are open");
 
         Preferences pref = new(mDoc, scanOptions, CurrentlySelectedSeason());
         await pref.InitialiseAsync();
         DialogResult dialogResult = pref.ShowDialog(this);
 
-        mDoc.AllowAutoScan(token);
-        LessBusy();
-
         if (dialogResult != DialogResult.OK)
         {
+            mDoc.AllowAutoScan(token);
+            LessBusy();
             return;
         }
 
         var cts = new CancellationTokenSource();
 
-        if (RestartNowForTheme(pref.ThemeNeedingRestart))
+        if (RestartNowForTheme(pref.ThemeNeedingRestart,token))
         {
             // Save now, so closing does not ask, then start again with the new theme
             await mDoc.WriteXMLSettingsAsync(cts.Token);
             App.Program.RestartWhenClosed();
+
+            mDoc.AllowAutoScan(token);
+            LessBusy();
+
             Close();
             return;
         }
+
+        mDoc.AllowAutoScan(token);
+        LessBusy();
 
         mDoc.SetDirty();
         await TVDoc.ReconnectAsync(cts.Token);
@@ -2769,7 +2775,7 @@ public partial class UI : Form, IDialogParent
 
     // A new theme only shows once TV Rename restarts. Copying and moving files must finish first, and anything
     // else that is running (a scan) is only stopped if the user agrees, so Later is the default then
-    private bool RestartNowForTheme(string? theme)
+    private bool RestartNowForTheme(string? theme, TVDoc.ScanBlocker token)
     {
         if (theme is null)
         {
@@ -2785,7 +2791,7 @@ public partial class UI : Form, IDialogParent
         }
 
         message += " Restart now saves your settings first.";
-        if (mDoc.CurrentlyBusy)
+        if (!mDoc.CurrentlyFreeExceptFor(token))
         {
             // A force refresh lists every show, so keep it short
             message += $"{Environment.NewLine}{Environment.NewLine}TV Rename is still busy ({mDoc.BusyWith.Truncate(60)}), and restarting now will stop it.";

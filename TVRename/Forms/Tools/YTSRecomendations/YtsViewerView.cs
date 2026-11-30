@@ -10,7 +10,7 @@ namespace TVRename.Forms;
 
 public partial class YtsViewerView : Form
 {
-    private List<YtsViewerRow> recs;
+    private IEnumerable<YtsViewerRow> recs;
     private readonly TVDoc mDoc;
     private readonly UI mainUi;
     private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
@@ -163,8 +163,7 @@ public partial class YtsViewerView : Form
         try
         {
             recs = (await YTS.API.GetMoviesAsync(progressHandler, quality, minRating, cts.Token))
-                    .Select(x => new YtsViewerRow(x, mDoc))
-                    .ToList();
+                    .Select(x => new YtsViewerRow(x, mDoc));
         }
         catch (TaskCanceledException)
         {
