@@ -50,7 +50,7 @@ public abstract class PostScanActivity(TVDoc doc) : LongOperation
         {
             throw;
         }
-        catch (System.Threading.Tasks.TaskCanceledException tce)
+        catch (OperationCanceledException tce)
         {
             LOGGER.Warn($"Failed to run Scan for {ActivityName()} : {tce.ErrorText()}");
         }

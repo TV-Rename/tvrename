@@ -70,7 +70,7 @@ public static class HttpHelper
             {
                 // After all retries, clearance still failed.
             }
-            catch (AggregateException ex) when (ex.InnerException is TaskCanceledException)
+            catch (AggregateException ex) when (ex.InnerException is OperationCanceledException)
             {
                 // Looks like we ran into a timeout. Too many clearance attempts?
                 // Maybe you should increase client.Timeout as each attempt will take about five seconds.
@@ -103,7 +103,7 @@ public static class HttpHelper
             {
                 // After all retries, clearance still failed.
             }
-            catch (AggregateException ex) when (ex.InnerException is TaskCanceledException)
+            catch (AggregateException ex) when (ex.InnerException is OperationCanceledException)
             {
                 // Looks like we ran into a timeout. Too many clearance attempts?
                 // Maybe you should increase client.Timeout as each attempt will take about five seconds.
@@ -125,7 +125,7 @@ public static class HttpHelper
     }
 
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
-    /// <exception cref="TaskCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
+    /// <exception cref="OperationCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
     public static async Task<string> HttpRequestAsync(string method, string url, string? postContent,
         string? contentType, string? token, string? lang, CancellationToken cancellationToken)
     {
@@ -208,7 +208,7 @@ public static class HttpHelper
     {
         l.Warn(message + " " + wex.LoggableDetails());
     }
-    public static void LogTaskCanceledException(this Logger l, string message, TaskCanceledException wex)
+    public static void LogOperationCanceledException(this Logger l, string message, OperationCanceledException wex)
     {
         l.Warn(message + " " + wex.LoggableDetails());
     }
@@ -270,7 +270,7 @@ public static class HttpHelper
     public static bool Is404(this HttpRequestException ex) => ex.StatusCode is HttpStatusCode.NotFound;
 
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
-    /// <exception cref="TaskCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
+    /// <exception cref="OperationCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
     public static async Task<byte[]> DownloadAsync(string url, CancellationToken token)
     {
         using HttpClient wc = new();
@@ -287,11 +287,11 @@ public static class HttpHelper
         }
         return s.ToString();
     }
-    public static string LoggableDetails(this TaskCanceledException ex)
+    public static string LoggableDetails(this OperationCanceledException ex)
     {
         return ex.InnerException != null
-            ? $"TaskCanceledException obtained. {ex.ErrorText()}. Further details: {ex.InnerException.Message}"
-            : $"TaskCanceledException obtained. {ex.ErrorText()}";
+            ? $"OperationCanceledException obtained. {ex.ErrorText()}. Further details: {ex.InnerException.Message}"
+            : $"OperationCanceledException obtained. {ex.ErrorText()}";
     }
 
     public static string LoggableDetails(this WebException ex)
@@ -339,18 +339,18 @@ public static class HttpHelper
     }
 
     /// <exception cref="JsonReaderException">Response is not valid JSON.</exception>
-    /// <exception cref="TaskCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
+    /// <exception cref="OperationCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
     public static async Task<JObject> JsonHttpGetRequestAsync(string url, string? authToken, CancellationToken cancellationToken) =>
         JObject.Parse(await HttpRequestAsync("GET", url, null, "application/json", authToken, string.Empty, cancellationToken));
 
-    /// <exception cref="TaskCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
+    /// <exception cref="OperationCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
     public static async Task<JArray> JsonListHttpGetRequestAsync(string url, string? authToken, CancellationToken cancellationToken) =>
         JArray.Parse(await HttpRequestAsync("GET", url, null, "application/json", authToken, string.Empty, cancellationToken));
 
     /// <exception cref="JsonReaderException">Response is not valid JSON.</exception>
-    /// <exception cref="TaskCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
+    /// <exception cref="OperationCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
     public static async Task<JObject> JsonHttpPostRequestAsync(string url, JObject request, bool retry, CancellationToken cancellationToken)
     {
@@ -504,7 +504,7 @@ public static class HttpHelper
                                                   || (e is AggregateException ae && ae.InnerException != null && ae.InnerException.IsRetryable());
 
     /// <exception cref="Exception">If we still get an Exception after all retries.</exception>
-    /// <exception cref="TaskCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
+    /// <exception cref="OperationCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
     public static async Task<JArray> HttpGetArrayRequestWithRetryAsync(string fullUrl, int times, int secondsGap, CancellationToken cancellationToken)
     {

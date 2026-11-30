@@ -293,7 +293,7 @@ public class qBitTorrent : IDownloadProvider
             Logger.Warn(
                 $"Could not connect to {wex.Response?.ResponseUri} to download {torrentName}, Please check qBitTorrent Settings and ensure qBitTorrent is running with no password required for local connections : {wex.ErrorText()}");
         }
-        catch (TaskCanceledException)
+        catch (OperationCanceledException)
         {
             Logger.Warn(
                 $"Could not connect to {url} to download {torrentName}, Task was cancelled.");
@@ -367,7 +367,7 @@ public class qBitTorrent : IDownloadProvider
 
     /// <exception cref="WebException">Condition.</exception>
     /// <exception cref="HttpRequestException">Condition.</exception>
-    /// <exception cref="TaskCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
+    /// <exception cref="OperationCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
     public async Task RemoveCompletedDownloadAsync(TorrentEntry name)
     {
         if (string.IsNullOrEmpty(TVSettings.Instance.qBitTorrentHost) || string.IsNullOrEmpty(TVSettings.Instance.qBitTorrentPort))

@@ -206,7 +206,7 @@ public class LocalCache : MediaCache, ITVSource
             LastErrorMessage = sce.Message;
             return false;
         }
-        catch (TaskCanceledException)
+        catch (OperationCanceledException)
         {
             LastErrorMessage = "Request to get updates Cancelled";
             LOGGER.Warn(LastErrorMessage);

@@ -18,7 +18,7 @@ public interface IDownloadProvider
 {
     /// <exception cref="WebException">Condition.</exception>
     /// <exception cref="HttpRequestException">Condition.</exception>
-    /// <exception cref="TaskCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
+    /// <exception cref="OperationCanceledException">.NET Core and .NET 5.0 and later only: The request failed due to timeout.</exception>
     Task RemoveCompletedDownloadAsync(TorrentEntry torrent);
 
     string Name();

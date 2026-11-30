@@ -49,7 +49,7 @@ internal static class API
                 {
                     if (cts.IsCancellationRequested)
                     {
-                        throw new TaskCanceledException("Manual Cancellation");
+                        throw new OperationCanceledException("Manual Cancellation");
                     }
                     SearchContainer<ChangesListItem>? response = await changeMethodAsync(currentPage, time, null, cts).ConfigureAwait(false);
 
@@ -76,11 +76,11 @@ internal static class API
             // ReSharper disable once ThrowFromCatchWithNoInnerException
             throw new SourceConnectivityException(ex);
         }
-        catch (TaskCanceledException ex)
+        catch (OperationCanceledException ex)
         {
             throw new SourceConnectivityException(ex);
         }
-        catch (AggregateException aex) when (aex.InnerException is TaskCanceledException ex)
+        catch (AggregateException aex) when (aex.InnerException is OperationCanceledException ex)
         {
             // ReSharper disable once ThrowFromCatchWithNoInnerException
             throw new SourceConnectivityException(ex);

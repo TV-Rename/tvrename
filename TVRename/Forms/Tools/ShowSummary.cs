@@ -87,7 +87,7 @@ public partial class ShowSummary : Form, IDialogParent
 
             showList.Sort();
         }
-        catch (TaskCanceledException)
+        catch (OperationCanceledException)
         {
             Logger.Warn("ShowSummary Cancelled");
             Reset();
@@ -735,7 +735,7 @@ public partial class ShowSummary : Form, IDialogParent
 
             PopulateGrid();
         }
-        catch (TaskCanceledException)
+        catch (OperationCanceledException)
         {
             Logger.Warn("ShowSummary Cancelled");
             Reset();
