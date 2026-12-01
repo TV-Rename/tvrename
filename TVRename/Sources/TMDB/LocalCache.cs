@@ -153,9 +153,9 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
             LastErrorMessage = sce.Message;
             return false;
         }
-        catch (TaskCanceledException tce)
+        catch (OperationCanceledException tce)
         {
-            LOGGER.Warn($"Timeout obtaining {s.Name} from TMDB");
+            LOGGER.Warn($"OperationCanceledException obtaining {s.Name} from TMDB");
             LastErrorMessage = tce.Message;
             return false;
         }
@@ -303,7 +303,7 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
             LastErrorMessage = sce.Message;
             return false;
         }
-        catch (TaskCanceledException)
+        catch (OperationCanceledException)
         {
             LastErrorMessage = "Request to get updates Cancelled";
             LOGGER.Warn(LastErrorMessage);
@@ -620,17 +620,17 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
             // ReSharper disable once ThrowFromCatchWithNoInnerException
             throw new SourceConnectivityException(errorMessage, wex);
         }
-        catch (TaskCanceledException ex)
+        catch (OperationCanceledException ex)
         {
-            LOGGER.LogTaskCanceledException($"Error {errorMessage}:", ex);
+            LOGGER.LogOperationCanceledException($"Error {errorMessage}:", ex);
 
             SayNothing();
             LastErrorMessage = ex.LoggableDetails();
             throw new SourceConnectivityException(errorMessage, ex);
         }
-        catch (AggregateException ex) when (ex.InnerException is TaskCanceledException wex)
+        catch (AggregateException ex) when (ex.InnerException is OperationCanceledException wex)
         {
-            LOGGER.LogTaskCanceledException($"Error {errorMessage}:", wex);
+            LOGGER.LogOperationCanceledException($"Error {errorMessage}:", wex);
 
             SayNothing();
             LastErrorMessage = wex.LoggableDetails();
@@ -1504,7 +1504,7 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
                     // ReSharper disable once ThrowFromCatchWithNoInnerException
                     throw new SourceConnectivityException(errorMessage, ex);
                 }
-                catch (TaskCanceledException ex)
+                catch (OperationCanceledException ex)
                 {
                     SayNothing();
                     LastErrorMessage = ex.Message;
@@ -1520,7 +1520,7 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
 
             return returnValue;
         }
-        catch (TaskCanceledException ex)
+        catch (OperationCanceledException ex)
         {
             SayNothing();
             LastErrorMessage = ex.Message;

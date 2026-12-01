@@ -179,7 +179,7 @@ public class CacheUpdater : IDisposable, IAsyncDisposable
         {
             Logger.Warn(sce.ErrorText());
         }
-        catch (TaskCanceledException tce)
+        catch (OperationCanceledException tce)
         {
             Logger.Warn(tce.ErrorText());
         }
@@ -259,7 +259,7 @@ public class CacheUpdater : IDisposable, IAsyncDisposable
             downloadOk = false;
             Logger.Error(taa);
         }
-        catch (TaskCanceledException tce)
+        catch (OperationCanceledException tce)
         {
             downloadOk = false;
             Logger.Warn(tce,"Download Task was cancelled mid execution");

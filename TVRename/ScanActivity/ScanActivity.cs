@@ -53,7 +53,7 @@ public abstract class ScanActivity(TVDoc doc, TVDoc.ScanSettings settings)
         {
             throw;
         }
-        catch (TaskCanceledException sce)
+        catch (OperationCanceledException sce)
         {
             LOGGER.Warn($"Failed to run Scan for {CheckName()} : {sce.ErrorText()}");
         }

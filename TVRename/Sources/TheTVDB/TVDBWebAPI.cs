@@ -225,14 +225,14 @@ public static class TvdbWebApi
             // ReSharper disable once ThrowFromCatchWithNoInnerException
             throw new SourceConnectivityException(errorMessage + " - " + wex.LoggableDetails(), wex);
         }
-        catch (TaskCanceledException ex)
+        catch (OperationCanceledException ex)
         {
-            Logger.LogTaskCanceledException($"Error {errorMessage}:", ex);
+            Logger.LogOperationCanceledException($"Error {errorMessage}:", ex);
             throw new SourceConnectivityException(errorMessage + " - " + ex.LoggableDetails(), ex);
         }
-        catch (AggregateException ex) when (ex.InnerException is TaskCanceledException wex)
+        catch (AggregateException ex) when (ex.InnerException is OperationCanceledException wex)
         {
-            Logger.LogTaskCanceledException($"Error {errorMessage}:", wex);
+            Logger.LogOperationCanceledException($"Error {errorMessage}:", wex);
             // ReSharper disable once ThrowFromCatchWithNoInnerException
             throw new SourceConnectivityException(errorMessage + "- " + wex.LoggableDetails(), wex);
         }
@@ -252,14 +252,14 @@ public static class TvdbWebApi
             Logger.LogIoException($"Error {errorMessage}:", ioex);
             throw new SourceConnectivityException(errorMessage + " - " + ioex.LoggableDetails(), ioex);
         }
-        catch (TaskCanceledException ex)
+        catch (OperationCanceledException ex)
         {
-            Logger.LogTaskCanceledException($"Error {errorMessage}:", ex);
+            Logger.LogOperationCanceledException($"Error {errorMessage}:", ex);
             throw new SourceConnectivityException(errorMessage + " - " + ex.LoggableDetails(), ex);
         }
-        catch (AggregateException ex) when (ex.InnerException is TaskCanceledException wex)
+        catch (AggregateException ex) when (ex.InnerException is OperationCanceledException wex)
         {
-            Logger.LogTaskCanceledException($"Error {errorMessage}:", wex);
+            Logger.LogOperationCanceledException($"Error {errorMessage}:", wex);
             // ReSharper disable once ThrowFromCatchWithNoInnerException
             throw new SourceConnectivityException(errorMessage + "- " + wex.LoggableDetails(), wex);
         }
@@ -536,14 +536,14 @@ public static class TvdbWebApi
             Logger.LogIoException($"Error {errorMessage}:", ioex);
             throw new SourceConnectivityException(errorMessage + " - " + ioex.LoggableDetails(), ioex);
         }
-        catch (TaskCanceledException ex)
+        catch (OperationCanceledException ex)
         {
-            Logger.LogTaskCanceledException($"Error {errorMessage}:", ex);
+            Logger.LogOperationCanceledException($"Error {errorMessage}:", ex);
             throw new SourceConnectivityException(errorMessage + " - " + ex.LoggableDetails(), ex);
         }
-        catch (AggregateException ex) when (ex.InnerException is TaskCanceledException wex)
+        catch (AggregateException ex) when (ex.InnerException is OperationCanceledException wex)
         {
-            Logger.LogTaskCanceledException($"Error {errorMessage}:", wex);
+            Logger.LogOperationCanceledException($"Error {errorMessage}:", wex);
             // ReSharper disable once ThrowFromCatchWithNoInnerException
             throw new SourceConnectivityException(errorMessage + "- " + wex.LoggableDetails(), wex);
         }

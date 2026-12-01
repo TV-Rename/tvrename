@@ -165,7 +165,7 @@ public partial class YtsViewerView : Form
             recs = (await YTS.API.GetMoviesAsync(progressHandler, quality, minRating, cts.Token))
                     .Select(x => new YtsViewerRow(x, mDoc));
         }
-        catch (TaskCanceledException)
+        catch (OperationCanceledException)
         {
             Logger.Warn("Error obtinaing recommendations from YTS - Task Cancelled");
         }

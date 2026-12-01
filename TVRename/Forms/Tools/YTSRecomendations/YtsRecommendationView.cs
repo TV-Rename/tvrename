@@ -211,7 +211,7 @@ public partial class YtsRecommendationView : Form
 
             recs = source.AsRecommendationRows(mDoc);
         }
-        catch (TaskCanceledException)
+        catch (OperationCanceledException)
         {
             Logger.Info("YTS Recommendations Cancelled");
         }

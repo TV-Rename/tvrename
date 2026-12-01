@@ -61,12 +61,12 @@ internal static class API
             // ReSharper disable once ThrowFromCatchWithNoInnerException
             throw new SourceConnectivityException(errorMessage, wex);
         }
-        catch (System.Threading.Tasks.TaskCanceledException ex)
+        catch (OperationCanceledException ex)
         {
             Logger.Warn($"{errorMessage} due to {ex.ErrorText()}");
             throw new SourceConnectivityException(errorMessage, ex);
         }
-        catch (AggregateException aex) when (aex.InnerException is System.Threading.Tasks.TaskCanceledException ex)
+        catch (AggregateException aex) when (aex.InnerException is OperationCanceledException ex)
         {
             Logger.Warn($"{errorMessage} due to {ex.ErrorText()}");
             // ReSharper disable once ThrowFromCatchWithNoInnerException
@@ -125,12 +125,12 @@ internal static class API
             // ReSharper disable once ThrowFromCatchWithNoInnerException
             throw new SourceConnectivityException(errorMessage, wex);
         }
-        catch (System.Threading.Tasks.TaskCanceledException ex)
+        catch (OperationCanceledException ex)
         {
             Logger.Warn($"{errorMessage} due to {ex.ErrorText()}");
             throw new SourceConnectivityException(errorMessage, ex);
         }
-        catch (AggregateException aex) when (aex.InnerException is System.Threading.Tasks.TaskCanceledException ex)
+        catch (AggregateException aex) when (aex.InnerException is OperationCanceledException ex)
         {
             Logger.Warn($"{errorMessage} due to {ex.ErrorText()}");
             // ReSharper disable once ThrowFromCatchWithNoInnerException
