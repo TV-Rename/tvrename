@@ -638,7 +638,7 @@ internal static class ShowHtmlHelper
             parts.Add(logo.HasValue() ? NetworkLogoHtml(logo, network) : WebUtility.HtmlEncode(network));
         }
 
-        return $"{parts.ToCsv()}, {dayTime}";
+        return $"{parts.ToCsv()}";
     }
 
     // Logos are made for a light background, so they sit on one in every theme; the name shows if the picture won't load
