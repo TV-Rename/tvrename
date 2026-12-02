@@ -144,9 +144,14 @@ public static class BEncodeLoader
             sr.Close();
             return f;
         }
+        catch (OverflowException e)
+        {
+            Logger.Warn($"Overflow error while loading {filename}: {e.ErrorText()}");
+            return null;
+        }
         catch (IOException e)
         {
-            Logger.Warn(e.ErrorText());
+            Logger.Warn($"I/O error while loading {filename}: {e.ErrorText()}");
             return null;
         }
         catch (Exception e)
