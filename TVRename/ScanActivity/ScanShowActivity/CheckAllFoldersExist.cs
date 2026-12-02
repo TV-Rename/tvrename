@@ -192,7 +192,7 @@ internal class CheckAllFoldersExist(TVDoc doc) : ScanShowActivity(doc)
                     break;
 
                 case FaResult.kfaIgnoreAlways:
-                    si.IgnoreSeasons.Add(snum);
+                    si.IgnoreSeason(snum);
                     Doc.SetDirty();
                     break;
 

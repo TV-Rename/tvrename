@@ -495,7 +495,7 @@ public partial class AddEditShow : Form, ICodeWindow
         {
             if (matcho is Match match)
             {
-                selectedShow.IgnoreSeasons.Add(int.Parse(match.Value));
+                selectedShow.IgnoreSeason(int.Parse(match.Value));
             }
         }
 

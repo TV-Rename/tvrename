@@ -54,15 +54,12 @@ public class ShowLibrary : ConcurrentDictionary<ShowConfiguration, int>
         {
             foreach (ShowConfiguration existingshow in matchingShows)
             {
-                if (showErrors)
+                Logger.Warn($"Trying to add {newShow}, but we already have {existingshow}");
+                try { existingshow.TakeBestFrom(newShow, showErrors); }
+                catch (InvalidOperationException)
                 {
-                    //TODO Merge them in
-                    Logger.Error($"Trying to add {newShow}, but we already have {existingshow}");
-                    Logger.Error(Environment.StackTrace);
-                }
-                else
-                {
-                    Logger.Warn($"Trying to add {newShow}, but we already have {existingshow}");
+                    Logger.Warn($"Failed to mege {newShow}, into {existingshow} adding instead");
+                    TryAdd(newShow, 0);
                 }
             }
             return;
@@ -377,7 +374,7 @@ public class ShowLibrary : ConcurrentDictionary<ShowConfiguration, int>
     {
         if (this.Shows.Contains(sc))
         {
-            sc.CheckHintExists(hint);
+            sc.CheckAliasExists(hint);
             return;
         }
 
@@ -388,7 +385,7 @@ public class ShowLibrary : ConcurrentDictionary<ShowConfiguration, int>
             case 0:
                 return;
             case 1:
-                matchingShows.First().CheckHintExists(hint);
+                matchingShows.First().CheckAliasExists(hint);
                 break;
             default:
                 {
@@ -400,7 +397,7 @@ public class ShowLibrary : ConcurrentDictionary<ShowConfiguration, int>
 
     internal List<ProcessedEpisode>? GetRandomSeasonEpisodes()
     {
-        return GetSortedShows().SelectMany(si => si.GetSortedSeasons()).FirstOrDefault();
+        return GetSortedShows().SelectMany(si => si.GetSortedSeasonEpisodes()).FirstOrDefault();
     }
 
     internal void Remove(ShowConfiguration si)

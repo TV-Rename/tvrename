@@ -181,6 +181,23 @@ public abstract class MediaConfiguration : ISeriesSpecifier
         }
     }
 
+    protected static TVDoc.ProviderType ChooseBestProvider(TVDoc.ProviderType encumbant, TVDoc.ProviderType newProvider)
+    {
+        if (encumbant == TVDoc.ProviderType.libraryDefault || newProvider == TVDoc.ProviderType.libraryDefault)
+        {
+            return TVDoc.ProviderType.libraryDefault;
+        }
+        if (encumbant == TVDoc.ProviderType.TMDB || newProvider == TVDoc.ProviderType.TMDB)
+        {
+            return TVDoc.ProviderType.TMDB;
+        }
+        if (encumbant == TVDoc.ProviderType.TheTVDB || newProvider == TVDoc.ProviderType.TheTVDB)
+        {
+            return TVDoc.ProviderType.TheTVDB;
+        }
+        return TVDoc.ProviderType.TVmaze;
+    }
+
     public int? TvdbId => TvdbCode;
 
     public string? Name => LastName;
@@ -254,7 +271,7 @@ public abstract class MediaConfiguration : ISeriesSpecifier
             AliasNames.Add(alias);
         }
     }
-    internal void CheckHintExists(string hint)
+    internal void CheckAliasExists(string hint)
     {
         if (AliasNames.Contains(hint))
         {

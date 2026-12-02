@@ -203,7 +203,7 @@ public class MovieLibrary : ConcurrentDictionary<MovieConfiguration, int>
     {
         if (this.Movies.Contains(mc))
         {
-            mc.CheckHintExists(hint);
+            mc.CheckAliasExists(hint);
         }
 
         List<MovieConfiguration> matchingShows = [.. Movies.Where(configuration => configuration.AnyIdsMatch(mc))];
@@ -211,7 +211,7 @@ public class MovieLibrary : ConcurrentDictionary<MovieConfiguration, int>
         {
             if (matchingShows.Count == 1)
             {
-                matchingShows.First().CheckHintExists(hint);
+                matchingShows.First().CheckAliasExists(hint);
             }
             else
             {

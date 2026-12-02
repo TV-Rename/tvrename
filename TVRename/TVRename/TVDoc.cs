@@ -1819,10 +1819,7 @@ public class TVDoc : IDisposable, IAsyncDisposable
             return;
         }
 
-        if (!sc.IgnoreSeasons.Contains(snum.Value))
-        {
-            sc.IgnoreSeasons.Add(snum.Value);
-        }
+        sc.IgnoreSeason(snum.Value);
 
         // remove all other episodes of this season from the Action list
         ItemList remove = [];

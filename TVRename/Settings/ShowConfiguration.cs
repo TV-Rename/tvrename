@@ -1317,11 +1317,275 @@ public class ShowConfiguration : MediaConfiguration
 
     internal List<ProcessedEpisode>? GetRandomSeasonEpisodes() => EpisodeCaches.SeasonEpisodes.Values.FirstOrDefault(v => v.Count > 0);
 
-    internal List<List<ProcessedEpisode>> GetSortedSeasons() => EpisodeCaches.SeasonEpisodes.OrderBy(v => v.Key).Select(v => v.Value).ToList();
+    internal List<List<ProcessedEpisode>> GetSortedSeasonEpisodes() => EpisodeCaches.SeasonEpisodes.OrderBy(v => v.Key).Select(v => v.Value).ToList();
 
     internal async Task<Dictionary<int, List<string>>> AllFolderLocationsEpCheckAsync(bool checkDirectoryExist)
     {
         return await AllFolderLocationsAsync(true, checkDirectoryExist);
+    }
+
+    internal void TakeBestFrom(ShowConfiguration newShow, bool showErrors)
+    {
+        //Check that the shows are compatible
+        if (!this.AnyIdsMatch(newShow))
+        {
+            throw new InvalidOperationException();
+        }
+
+        //Verify provider source
+        if (ConfigurationProvider != newShow.ConfigurationProvider)
+        {
+            var newProvider = ChooseBestProvider(ConfigurationProvider, newShow.ConfigurationProvider);
+            if (showErrors)
+            {
+                Logger.Warn($"Merging '{newShow}' into '{this}', but providers are different. Updating to {newProvider}");
+            }
+            ConfigurationProvider = newProvider;
+        }
+
+        //copy ids across
+        TVmazeCode ??= newShow.TVmazeCode;
+        TmdbCode ??= newShow.TmdbCode;
+        TvdbCode ??= newShow.TvdbCode;
+        LastName ??= newShow.LastName;
+        ImdbCode ??= newShow.ImdbCode;
+
+        //copy folder structures
+        MergeInFolderLocations(newShow, showErrors);
+
+        //copy custom name
+        if (newShow.UseCustomShowName && !UseCustomShowName)
+        {
+            CustomShowName = newShow.CustomShowName ?? CustomShowName;
+            UseCustomShowName = newShow.UseCustomShowName;
+        }
+
+        //timezone
+        if (this.ShowTimeZone != newShow.ShowTimeZone)
+        {
+            string bestGuessTimeZone = ChooseBestTimeZone(this.ShowTimeZone, newShow.ShowTimeZone);
+
+            if (showErrors)
+            {
+                Logger.Warn($"Merging '{newShow}' into '{this}', but timezones are different. Updating to {bestGuessTimeZone}");
+            }
+            ShowTimeZone = bestGuessTimeZone;
+        }
+
+        //Ignore seasons
+        newShow.IgnoreSeasons.ForEach(IgnoreSeason);
+
+        //custom language and regions
+        if (newShow.UseCustomLanguage)
+        {
+            CustomLanguageCode = newShow.CustomLanguageCode ?? CustomLanguageCode;
+            UseCustomLanguage = newShow.UseCustomLanguage;
+        }
+        if (newShow.UseCustomRegion)
+        {
+            CustomRegionCode = newShow.CustomRegionCode ?? CustomRegionCode;
+            UseCustomRegion = newShow.UseCustomRegion;
+        }
+
+        //aliases
+        newShow.AliasNames.ForEach(CheckAliasExists);
+
+        //custom search
+        if (newShow.UseCustomSearchUrl && !UseCustomSearchUrl)
+        {
+            CustomSearchUrl  = newShow.CustomSearchUrl ?? CustomSearchUrl;
+            UseCustomSearchUrl = newShow.UseCustomSearchUrl;
+        }
+
+        //custom episode naming
+        if (newShow.UseCustomNamingFormat && !UseCustomNamingFormat)
+        {
+            CustomNamingFormat = newShow.CustomNamingFormat ?? CustomNamingFormat;
+            UseCustomNamingFormat = newShow.UseCustomNamingFormat;
+        }
+
+        // Advanced Tab
+        DvdOrder = DvdOrder || newShow.DvdOrder;
+        AlternateOrder = AlternateOrder || newShow.AlternateOrder;
+        ShowNextAirdate = ShowNextAirdate || newShow.ShowNextAirdate;
+        CountSpecials = CountSpecials || newShow.CountSpecials;
+
+        DoMissingCheck = DoMissingCheck || newShow.DoMissingCheck;
+        DoRename = DoRename || newShow.DoRename;
+
+        ForceCheckFuture = ForceCheckFuture || newShow.ForceCheckFuture;
+        ForceCheckNoAirdate = ForceCheckNoAirdate || newShow.ForceCheckNoAirdate;
+
+        UseAirDateMatch = UseAirDateMatch || newShow.UseAirDateMatch;
+        UseEpNameMatch = UseEpNameMatch || newShow.UseEpNameMatch;
+        UseSequentialMatch = UseSequentialMatch || newShow.UseSequentialMatch;
+
+        //Season Rules
+        newShow.SeasonRules.ForEach(MergeSeasonRules);
+
+        BannersLastUpdatedOnDisk = DateTimeMax(BannersLastUpdatedOnDisk, newShow.BannersLastUpdatedOnDisk);
+    }
+
+    private void MergeSeasonRules(KeyValuePair<int, List<ShowRule>> pair)
+    {
+        if (SeasonRules.TryGetValue(pair.Key, out List<ShowRule>? existingRules))
+        {
+            existingRules.AddRange(pair.Value);
+        }
+        else
+        {
+            SeasonRules[pair.Key] = pair.Value;
+        }
+    }
+
+    private static string ChooseBestTimeZone(string showTimeZone1, string showTimeZone2)
+    {
+        if (string.IsNullOrEmpty(showTimeZone1))
+        {
+            return showTimeZone2;
+        }
+        if (string.IsNullOrEmpty(showTimeZone2))
+        {
+            return showTimeZone1;
+        }
+        if (showTimeZone1.Equals(showTimeZone2, StringComparison.OrdinalIgnoreCase))
+        {
+            return showTimeZone1;
+        }
+
+        if (showTimeZone1.Equals(TVSettings.Instance.DefaultShowTimezoneName, StringComparison.OrdinalIgnoreCase))
+        {
+            return showTimeZone2;
+        }
+        if (showTimeZone2.Equals(TVSettings.Instance.DefaultShowTimezoneName, StringComparison.OrdinalIgnoreCase))
+        {
+            return showTimeZone1;
+        }
+
+        if (showTimeZone1.Equals(TimeZoneHelper.DefaultTimeZone(), StringComparison.OrdinalIgnoreCase))
+        {
+            return showTimeZone2;
+        }
+        if (showTimeZone2.Equals(TimeZoneHelper.DefaultTimeZone(), StringComparison.OrdinalIgnoreCase))
+        {
+            return showTimeZone1;
+        }
+
+        //We have two timezones that are different, and neither is the default timezone. We'll just pick the new one.
+        return showTimeZone2;
+    }
+
+
+    public static DateTime? DateTimeMax(DateTime? a, DateTime? b) => System.Nullable.Compare(a, b) >= 0 ? a : b;
+
+    private void MergeInFolderLocations(ShowConfiguration newShow, bool showErrors)
+    {
+        //base folder
+        if (this.AutoAddFolderBase != newShow.AutoAddFolderBase)
+        {
+            string bestFolderBase = ChooseBestFolder(AutoAddFolderBase, newShow.AutoAddFolderBase);
+
+            if (showErrors)
+            {
+                Logger.Warn($"Merging '{newShow}' into '{this}', but folders are different. Updating to {bestFolderBase}");
+            }
+            AutoAddFolderBase = bestFolderBase;
+        }
+
+        //automatic folders
+        //folder type
+        AutoAddType = ChooseBestAutoAddType(AutoAddType, newShow.AutoAddType);
+
+        //Custom subfolder format
+        if (this.AutoAddCustomFolderFormat != newShow.AutoAddCustomFolderFormat)
+        {
+            string bestFolderBase = ChooseBestFolderFormat(AutoAddCustomFolderFormat, newShow.AutoAddCustomFolderFormat);
+
+            if (showErrors)
+            {
+                Logger.Warn($"Merging '{newShow}' into '{this}', but folders are different. Updating to {bestFolderBase}");
+            }
+            AutoAddCustomFolderFormat = bestFolderBase;
+        }
+
+        //manual folders
+        newShow.ManualFolderLocations.ForEach(MergeManualFolderLocation);
+
+        //relace automatic folders
+        ManualFoldersReplaceAutomatic = newShow.ManualFoldersReplaceAutomatic || ManualFoldersReplaceAutomatic;
+    }
+
+    private AutomaticFolderType ChooseBestAutoAddType(AutomaticFolderType autoAddType1, AutomaticFolderType autoAddType2)
+    {
+        return (autoAddType1, autoAddType2) switch
+        {
+            (AutomaticFolderType.none, _) => autoAddType2,
+            (_, AutomaticFolderType.none) => autoAddType1,
+            (AutomaticFolderType.customFolderFormat, _) => AutomaticFolderType.customFolderFormat,
+            (_, AutomaticFolderType.customFolderFormat) => AutomaticFolderType.customFolderFormat,
+            (AutomaticFolderType.libraryDefaultFolderFormat, _) => AutomaticFolderType.libraryDefaultFolderFormat,
+            (_, AutomaticFolderType.libraryDefaultFolderFormat) => AutomaticFolderType.libraryDefaultFolderFormat,
+            _ => autoAddType2,
+        };
+    }
+
+    private string ChooseBestFolderFormat(string autoAddCustomFolderFormat1, string autoAddCustomFolderFormat2)
+    {
+        string DEFAULT = CustomSeasonName.DefaultStyle();
+
+        if (!autoAddCustomFolderFormat1.HasValue()) { return autoAddCustomFolderFormat2; }
+        if (!autoAddCustomFolderFormat2.HasValue()) { return autoAddCustomFolderFormat1; }
+        if (autoAddCustomFolderFormat1.Equals(autoAddCustomFolderFormat2, StringComparison.OrdinalIgnoreCase)) { return autoAddCustomFolderFormat1; }
+
+        if (string.Equals(autoAddCustomFolderFormat1, DEFAULT, StringComparison.OrdinalIgnoreCase)) { return autoAddCustomFolderFormat2; }
+        if (string.Equals(autoAddCustomFolderFormat2, DEFAULT, StringComparison.OrdinalIgnoreCase)) { return autoAddCustomFolderFormat1; }
+
+        if (autoAddCustomFolderFormat1.Length > autoAddCustomFolderFormat2.Length) { return autoAddCustomFolderFormat1; }
+
+        if (autoAddCustomFolderFormat2.Length > autoAddCustomFolderFormat1.Length) { return autoAddCustomFolderFormat2; }
+
+        return autoAddCustomFolderFormat2;
+    }
+
+    private string ChooseBestFolder(string encubantAutoAddFolderBase, string newAutoAddFolderBase)
+    {
+        if (!encubantAutoAddFolderBase.HasValue()) { return newAutoAddFolderBase; }
+        if (!newAutoAddFolderBase.HasValue()) { return encubantAutoAddFolderBase; }
+
+        if (encubantAutoAddFolderBase.Equals(newAutoAddFolderBase, StringComparison.OrdinalIgnoreCase)) { return encubantAutoAddFolderBase; }
+
+        if (encubantAutoAddFolderBase.Length > newAutoAddFolderBase.Length) { return encubantAutoAddFolderBase; }
+
+        if (newAutoAddFolderBase.Length > encubantAutoAddFolderBase.Length) { return newAutoAddFolderBase; }
+
+        return newAutoAddFolderBase;
+    }
+
+    private void MergeManualFolderLocation(KeyValuePair<int, List<string>> pair)
+    {
+        int season = pair.Key;
+        List<string> newFolders = pair.Value;
+
+        if (ManualFolderLocations.ContainsKey(season))  
+        {
+            var existingFolders = ManualFolderLocations[season];
+            foreach (var folder in newFolders)
+            {
+                if (!existingFolders.Contains(folder))
+                {
+                    existingFolders.Add(folder);
+                }
+            }
+        }
+        else
+        {
+            ManualFolderLocations[season] = newFolders;
+        }
+    }
+
+    public void IgnoreSeason(int s)
+    {
+        if (!IgnoreSeasons.Contains(s)) { IgnoreSeasons.Add(s); }
     }
 
     public CachedSeriesInfo? CachedShow => CachedData as CachedSeriesInfo;

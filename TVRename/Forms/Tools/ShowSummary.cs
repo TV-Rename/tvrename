@@ -384,7 +384,7 @@ public partial class ShowSummary : Form, IDialogParent
                 {
                     gridSummary.rightClickMenu.Add("Ignore Season", async (_, _) =>
                     {
-                        processedSeason.Show.IgnoreSeasons.Add(processedSeason.SeasonNumber);
+                        processedSeason.Show.IgnoreSeason(processedSeason.SeasonNumber);
                         await mDoc.TvAddedOrEditedAsync(false, false, false, null, processedSeason.Show, new CancellationTokenSource());
                         gridSummary.PopulateGrid();
                         await gridSummary.MainWindow.FillMyShowsAsync();

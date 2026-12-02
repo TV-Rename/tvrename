@@ -28,7 +28,7 @@ internal static class Beta
         DirFilesCache dfc = new();
         foreach (ShowConfiguration si in doc.TvLibrary.Shows)
         {
-            foreach (List<ProcessedEpisode> episodes in si.GetSortedSeasons())
+            foreach (List<ProcessedEpisode> episodes in si.GetSortedSeasonEpisodes())
             {
                 foreach (ProcessedEpisode pep in episodes)
                 {
