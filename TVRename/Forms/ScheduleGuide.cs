@@ -756,7 +756,7 @@ public class ScheduleGuide : UserControl
         {
             css.Append($".day-head.today{{border-bottom:3px solid {link}}}");
         }
-        css.Append($".day-head.picked{{outline:2px solid {link}}}");
+        css.Append($".day-head.picked{{outline:2px solid {link};outline-offset:-2px}}");
         // Bootstrap cards are white; a see-through shade keeps tiles readable on every theme's page colour
         css.Append($".tile.card{{margin-bottom:8px;cursor:pointer;overflow:hidden;user-select:none;background-color:rgba({shade},.04)!important}}");
         css.Append($".tile.card:hover{{background-color:rgba({shade},.09)!important}}");
@@ -936,8 +936,10 @@ public class ScheduleGuide : UserControl
             document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
             document.addEventListener('mousedown', function () { send('dismiss', 0); });
             document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { send('dismiss', 0); } });
+            // Tiles scroll under the panel and the day headings, so both need the page colour behind them
             var guideTop = document.querySelector('.guide-top');
-            guideTop.style.backgroundColor = getComputedStyle(document.body).backgroundColor;
+            var pageColour = getComputedStyle(document.body).backgroundColor;
+            document.querySelectorAll('.guide-top, .day-heads').forEach(function (x) { x.style.backgroundColor = pageColour; });
             new ResizeObserver(function () { document.documentElement.style.setProperty('--top', guideTop.offsetHeight + 'px'); }).observe(guideTop);
             showWeek(startWeek, picked, false);
             var start = featured >= 0 ? tileAt(featured) : null;
