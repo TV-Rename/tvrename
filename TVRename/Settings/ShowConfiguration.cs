@@ -1515,7 +1515,7 @@ public class ShowConfiguration : MediaConfiguration
         ManualFoldersReplaceAutomatic = newShow.ManualFoldersReplaceAutomatic || ManualFoldersReplaceAutomatic;
     }
 
-    private AutomaticFolderType ChooseBestAutoAddType(AutomaticFolderType autoAddType1, AutomaticFolderType autoAddType2)
+    private static AutomaticFolderType ChooseBestAutoAddType(AutomaticFolderType autoAddType1, AutomaticFolderType autoAddType2)
     {
         return (autoAddType1, autoAddType2) switch
         {
@@ -1529,7 +1529,7 @@ public class ShowConfiguration : MediaConfiguration
         };
     }
 
-    private string ChooseBestFolderFormat(string autoAddCustomFolderFormat1, string autoAddCustomFolderFormat2)
+    private static string ChooseBestFolderFormat(string autoAddCustomFolderFormat1, string autoAddCustomFolderFormat2)
     {
         string DEFAULT = CustomSeasonName.DefaultStyle();
 
@@ -1547,7 +1547,7 @@ public class ShowConfiguration : MediaConfiguration
         return autoAddCustomFolderFormat2;
     }
 
-    private string ChooseBestFolder(string encubantAutoAddFolderBase, string newAutoAddFolderBase)
+    private static string ChooseBestFolder(string encubantAutoAddFolderBase, string newAutoAddFolderBase)
     {
         if (!encubantAutoAddFolderBase.HasValue()) { return newAutoAddFolderBase; }
         if (!newAutoAddFolderBase.HasValue()) { return encubantAutoAddFolderBase; }
@@ -1566,9 +1566,8 @@ public class ShowConfiguration : MediaConfiguration
         int season = pair.Key;
         List<string> newFolders = pair.Value;
 
-        if (ManualFolderLocations.ContainsKey(season))  
+        if (ManualFolderLocations.TryGetValue(season, out List<string>? existingFolders))  
         {
-            var existingFolders = ManualFolderLocations[season];
             foreach (var folder in newFolders)
             {
                 if (!existingFolders.Contains(folder))
