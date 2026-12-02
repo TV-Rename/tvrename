@@ -534,7 +534,7 @@ internal static class ShowHtmlHelper
         string runTimeHtml = string.IsNullOrWhiteSpace(ser.Runtime) ? string.Empty : $"<br/> {ser.Runtime} min";
         string actorLinks = ser.GetActors().Select(ActorLinkHtml).ToCsv();
         string dayTime = $"{ser.AirsDay} {ParseAirsTime(ser)}";
-        string networksAndAirs = await NetworksAndAirsHtmlAsync(si, ser, dayTime, includeDirectoryLinks);
+        string networks = await NetworksHtmlAsync(si, ser, includeDirectoryLinks);
 
         string imdbLink = ser.Imdb.ToImdbLink();
         string? mazeLink = ser.TvMazeCode <= 0 ? string.Empty : ser.WebUrl;
@@ -613,7 +613,7 @@ internal static class ShowHtmlHelper
 			        </div>
 		            <div class=""row align-items-bottom flex-grow-1"">
                      <div class=""col-md-4 align-self-end"">{stars}<br>{siteRating}{AddRatingCount(ser.SiteRatingVotes)}</div>
-                     <div class=""col-md-4 align-self-end text-center"">{ser.ContentRating}<br>{networksAndAirs}</div>
+                     <div class=""col-md-4 align-self-end text-center"">{ser.ContentRating}<br>{networks}, {dayTime}</div>
                      <div class=""col-md-4 align-self-end text-right"">{genreIcons}<br>{ser.Genres.ToCsv()}</div>
                     </div>
                    </div>
@@ -623,7 +623,7 @@ internal static class ShowHtmlHelper
 
     // "CBS, Thursday 20:00", with TMDB's logo in place of a network's name where it has one.
     // Only the full page asks TMDB, as it checks the show is still selected; the quick first page uses what is known
-    private static async Task<string> NetworksAndAirsHtmlAsync(ShowConfiguration? si, CachedSeriesInfo ser, string dayTime, bool forceRefresh)
+    private static async Task<string> NetworksHtmlAsync(ShowConfiguration? si, CachedSeriesInfo ser, bool forceRefresh)
     {
         int? tmdbId = si?.TmdbCode is > 0 ? si.TmdbCode : ser.TmdbCode;
 
@@ -638,7 +638,7 @@ internal static class ShowHtmlHelper
             parts.Add(logo.HasValue() ? NetworkLogoHtml(logo, network) : WebUtility.HtmlEncode(network));
         }
 
-        return $"{parts.ToCsv()}, {dayTime}";
+        return parts.ToCsv();
     }
 
     // Logos are made for a light background, so they sit on one in every theme; the name shows if the picture won't load
