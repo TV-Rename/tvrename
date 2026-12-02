@@ -88,7 +88,14 @@ public class State
         {
             if (Environment.UserInteractive)
             {
-                Logger.Error($"Complete failure to save {path}. {e.Message}");
+                if (e is OperationCanceledException || e is TaskCanceledException)
+                {
+                    Logger.Warn($"Timeout saving {path}. {e.Message}");
+                }
+                else
+                {
+                    Logger.Error($"Complete failure to save {path}. {e.Message}");
+                }
                 DialogResult dr = Forms.ThemeableMessageBox.Show($"Could not save {path} due to {e.Message}. State will be lost. Retry? ", "TV Rename",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Error);
                 if (dr != DialogResult.No)

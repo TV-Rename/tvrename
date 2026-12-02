@@ -66,7 +66,14 @@ internal static class CachePersistor
         }
         catch (Exception e)
         {
-            Logger.Error($"Complete failure to save {cacheFile.FullName}. {e.Message}");
+            if ( e is OperationCanceledException || e is TaskCanceledException)
+            {
+                Logger.Warn($"Timeout saving {cacheFile.FullName}. {e.Message}");
+            }
+            else
+            {
+                Logger.Error($"Complete failure to save {cacheFile.FullName}. {e.Message}");
+            }
 
             // Do not show dialog during shutdown to prevent hanging
             if (!isShuttingDown && Environment.UserInteractive)
