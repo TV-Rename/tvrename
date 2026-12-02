@@ -49,7 +49,7 @@ public class ScheduleGuide : UserControl
     private readonly ChromiumWebBrowser browser;
     private List<ProcessedEpisode> episodes = [];
     private List<ShowConfiguration> pageShows = []; // in the page's order; tiles and logos refer to a show by its place here
-    private ProcessedEpisode? selected;
+    private List<ProcessedEpisode> selection = []; // in date order
     private DateTime? pickedDay;
     private int week; // 0 is the week starting yesterday
     private int pageNumber; // a click on an older page must not act on a newer episode list
@@ -74,6 +74,8 @@ public class ScheduleGuide : UserControl
     private bool PageReady => !IsDisposed && browser.IsBrowserInitialized && readyPage == pageNumber;
 
     private bool PageLoading => !IsDisposed && browser.IsBrowserInitialized && !needsRender && readyPage != pageNumber;
+
+    public IReadOnlyList<ProcessedEpisode> SelectedEpisodes => selection;
 
     // Stored in Layout.xml by name, for example "NoBanners"
     public string TilesText() => tiles.ToString();
@@ -127,22 +129,22 @@ public class ScheduleGuide : UserControl
     }
 
     // hidden is how many of the schedule's episodes the list's filters leave out
-    public void SetEpisodes(IEnumerable<ProcessedEpisode> eps, ProcessedEpisode? selectedEpisode, int hidden)
+    public void SetEpisodes(IEnumerable<ProcessedEpisode> eps, IReadOnlyList<ProcessedEpisode> selectedEpisodes, int hidden)
     {
         hiddenByFilter = hidden;
         episodes = [.. eps.Where(ep => ep.GetAirDateDt().HasValue).OrderBy(ep => ep.GetAirDateDt()).ThenBy(ep => ep.SeriesName).ThenBy(ep => ep.AppropriateEpNum)];
 
-        // The list's selection, or else the episode already shown, found again in the new episode list
-        ProcessedEpisode? wanted = episodes.FirstOrDefault(ep => ep.Equals(selectedEpisode)) ?? episodes.FirstOrDefault(ep => ep.Equals(selected));
+        // The list's selection, found again in the new episode list
+        List<ProcessedEpisode> wanted = [.. episodes.Where(selectedEpisodes.Contains)];
 
         // Same episodes as the page shows or is loading: at most the selection moved
         bool samePage = Signature() == renderedSignature && (PageReady || PageLoading);
-        if (samePage && wanted is not null && !wanted.Equals(selected))
+        if (samePage && !wanted.SequenceEqual(selection))
         {
-            SelectTile(episodes.IndexOf(wanted));
+            SelectTiles(wanted);
         }
 
-        selected = wanted;
+        selection = wanted;
         if (!samePage)
         {
             RenderWhenVisible();
@@ -155,22 +157,25 @@ public class ScheduleGuide : UserControl
         tiles = TileLayout.Full;
         week = 0;
         pickedDay = null;
-        selected = null;
+        selection = [];
         renderedSignature = string.Empty;
         needsRender = true;
     }
 
-    private void SelectTile(int index)
+    private void SelectTiles(List<ProcessedEpisode> eps)
     {
         if (PageReady)
         {
-            browser.ExecuteScriptAsync("selectTile", index);
+            browser.ExecuteScriptAsync("selectTiles", TileList(eps));
         }
         else
         {
             syncWhenReady = true;
         }
     }
+
+    // The page refers to tiles by their place in the episode list, "3,8,9"
+    private string TileList(IEnumerable<ProcessedEpisode> eps) => string.Join(',', eps.Select(ep => episodes.IndexOf(ep).ToString(CultureInfo.InvariantCulture)));
 
     // Everything the page draws from, so an unchanged schedule (a periodic refresh, switching views) keeps the page as it is
     private string Signature()
@@ -240,18 +245,33 @@ public class ScheduleGuide : UserControl
 
     private void Browser_JavascriptMessageReceived(object? sender, JavascriptMessageReceivedEventArgs e)
     {
-        // Messages are "page|action|value"
+        // Messages are "page|action|value"; a value can list several tiles, "3,8,9"
         if ((e.Message as string ?? string.Empty).Split('|') is not [var pageText, var action, var valueText]
             || !int.TryParse(pageText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int page)
-            || !int.TryParse(valueText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
+            || Numbers(valueText) is not { } values)
         {
             return;
         }
 
-        this.SafeInvoke(() => _ = ActAsync(page, action, value), false);
+        this.SafeInvoke(() => _ = ActAsync(page, action, values), false);
     }
 
-    private async Task ActAsync(int page, string action, int value)
+    // Week numbers can be negative
+    private static List<int>? Numbers(string text)
+    {
+        List<int> numbers = [];
+        foreach (string part in text.Split(','))
+        {
+            if (!int.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number))
+            {
+                return null;
+            }
+            numbers.Add(number);
+        }
+        return numbers;
+    }
+
+    private async Task ActAsync(int page, string action, List<int> values)
     {
         if (page != pageNumber)
         {
@@ -260,7 +280,7 @@ public class ScheduleGuide : UserControl
 
         try
         {
-            await ActOnPageAsync(page, action, value);
+            await ActOnPageAsync(page, action, values);
         }
         catch (Exception ex)
         {
@@ -268,8 +288,9 @@ public class ScheduleGuide : UserControl
         }
     }
 
-    private async Task ActOnPageAsync(int page, string action, int value)
+    private async Task ActOnPageAsync(int page, string action, List<int> values)
     {
+        int value = values[0];
         switch (action)
         {
             case "ready":
@@ -296,19 +317,20 @@ public class ScheduleGuide : UserControl
                 break;
 
             default:
-                if (value >= 0 && value < episodes.Count)
+                if (values.TrueForAll(i => i >= 0 && i < episodes.Count))
                 {
-                    await ActOnEpisodeAsync(episodes[value], action);
+                    await ActOnEpisodeAsync([.. values.Select(i => episodes[i])], action);
                 }
                 break;
         }
     }
 
-    private async Task ActOnEpisodeAsync(ProcessedEpisode ep, string action)
+    private async Task ActOnEpisodeAsync(List<ProcessedEpisode> eps, string action)
     {
+        ProcessedEpisode ep = eps[0];
         if (action != "look")
         {
-            selected = ep;
+            selection = eps;
         }
 
         switch (action)
@@ -345,6 +367,11 @@ public class ScheduleGuide : UserControl
     private async Task ShowFileAsync(ProcessedEpisode ep)
     {
         int lookup = ++fileLookup;
+        if (selection.Count > 1)
+        {
+            // Watch and Open folder are for one episode
+            return;
+        }
         int page = pageNumber;
         FileInfo? file = (await FinderHelper.FindEpOnDiskAsync(null, ep)).FirstOrDefault();
         (string size, string dimensions) = file is null ? (string.Empty, string.Empty) : await FileDetailsAsync(file);
@@ -385,10 +412,7 @@ public class ScheduleGuide : UserControl
         }
 
         syncWhenReady = false;
-        if (selected is not null && episodes.Contains(selected))
-        {
-            browser.ExecuteScriptAsync("selectTile", episodes.IndexOf(selected));
-        }
+        browser.ExecuteScriptAsync("selectTiles", TileList(selection));
         if (pickedDay.HasValue)
         {
             browser.ExecuteScriptAsync("showDay", pickedDay.Value.ToString(DATE_FORMAT, CultureInfo.InvariantCulture));
@@ -436,7 +460,7 @@ public class ScheduleGuide : UserControl
     private string GuideHtml()
     {
         ProcessedEpisode? upNext = episodes.FirstOrDefault(ep => AirTime(ep) >= TimeHelpers.LocalNow());
-        ProcessedEpisode? featured = selected ?? upNext;
+        ProcessedEpisode? featured = selection.FirstOrDefault() ?? upNext;
         int firstWeek = Math.Min(0, episodes.Count == 0 ? 0 : WeekOf(AirTime(episodes[0])));
         int lastWeek = Math.Max(0, episodes.Count == 0 ? 0 : WeekOf(AirTime(episodes[^1])));
         List<ShowConfiguration> shows = [.. episodes.Select(ep => ep.Show).Distinct()];
@@ -457,13 +481,13 @@ public class ScheduleGuide : UserControl
         }
 
         int featuredIndex = featured is null ? -1 : episodes.IndexOf(featured);
-        string upNextLabel = featured is not null && featured.Equals(upNext) && selected is null ? "Up next" : string.Empty;
+        string upNextLabel = featured is not null && featured.Equals(upNext) && selection.Count == 0 ? "Up next" : string.Empty;
         // Invariant, as some cultures write a minus sign that the script can't read
         string picked = pickedDay?.ToString(DATE_FORMAT, CultureInfo.InvariantCulture) ?? string.Empty;
         sb.AppendLine(string.Create(CultureInfo.InvariantCulture,
             $"<script>var page={pageNumber},days={DAYS_SHOWN},firstWeek={firstWeek},lastWeek={lastWeek},startWeek={Math.Clamp(week, firstWeek, lastWeek)}"
             + $",firstDay='{FirstDay.ToString(DATE_FORMAT, CultureInfo.InvariantCulture)}',picked='{picked}'"
-            + $",featured={featuredIndex},featuredLabel='{upNextLabel}',shows={ShowsJson(shows)};</script>"));
+            + $",featured={featuredIndex},featuredLabel='{upNextLabel}',chosen=[{TileList(selection)}],shows={ShowsJson(shows)};</script>"));
         sb.AppendLine($"<script>{DetailsScript()}{NavigationScript()}</script>");
         sb.AppendLine(ShowHtmlHelper.HTMLFooter());
         return sb.ToString();
@@ -567,7 +591,7 @@ public class ScheduleGuide : UserControl
         string banner = ep.Show.WideBannerUrl();
         ProcessedEpisode.FoundStatus status = ep.AiredStatus;
 
-        sb.AppendLine($"<div class=\"tile card{(ep.Equals(selected) ? " sel" : string.Empty)}\" data-i=\"{index}\" data-s=\"{showIndex}\"{TileData(ep, status)}>");
+        sb.AppendLine($"<div class=\"tile card{(selection.Contains(ep) ? " sel" : string.Empty)}\" data-i=\"{index}\" data-s=\"{showIndex}\"{TileData(ep, status)}>");
         if (banner.HasValue() && tiles == TileLayout.Full)
         {
             sb.AppendLine($"<img class=\"banner\" loading=\"lazy\" src=\"{Encode(banner)}\" alt=\"{Encode(ep.SeriesName)}\" onerror=\"this.remove()\">");
@@ -744,7 +768,7 @@ public class ScheduleGuide : UserControl
     private static string DetailsScript()
     {
         return """
-            var shown = 0, current = -1;
+            var shown = 0, current = -1, anchor = chosen.length > 0 ? chosen[0] : -1;
             function send(action, value) { CefSharp.PostMessage(page + '|' + action + '|' + value); }
             function el(id) { return document.getElementById(id); }
             function tileAt(i) { return document.querySelector('.tile[data-i="' + i + '"]'); }
@@ -792,7 +816,7 @@ public class ScheduleGuide : UserControl
               current = Number(d.i);
               var poster = el('dPoster');
               if (s.poster) { poster.src = s.poster; } else { poster.removeAttribute('src'); poster.style.visibility = 'hidden'; }
-              el('dLabel').textContent = label;
+              el('dLabel').textContent = chosen.length > 1 ? selectedText() : label;
               el('dShow').textContent = d.show;
               el('dStatus').innerHTML = d.status;
               el('dEpisode').textContent = d.episode;
@@ -803,11 +827,19 @@ public class ScheduleGuide : UserControl
               el('dShowSummary').parentNode.title = s.summary;
               el('dShowSummary').parentNode.style.visibility = s.summary ? 'visible' : 'hidden';
               setFile(page, '', '', '', '', '');
-              el('dFile').textContent = d.ondisk === '1' ? 'Looking for the file...' : '';
-              el('dSearch').style.display = d.aired === '1' && d.ondisk !== '1' ? '' : 'none';
+              el('dFile').textContent = d.ondisk === '1' && chosen.length < 2 ? 'Looking for the file...' : '';
+              el('dSearch').style.display = d.aired === '1' && d.ondisk !== '1' && chosen.length < 2 ? '' : 'none';
+            }
+            // Selected tiles can be in weeks not shown, so say how many
+            function selectedText() {
+              var away = chosen.filter(function (i) { return tileAt(i).closest('.week').id !== 'w' + shown; }).length;
+              var text = chosen.length + ' episodes selected';
+              if (away === 1) { return text + ' (1 in another week)'; }
+              return away > 1 ? text + ' (' + away + ' in other weeks)' : text;
             }
             function setFile(p, name, size, dims, watch, explore) {
               if (p !== page) { return; }
+              if (chosen.length > 1) { name = size = dims = watch = explore = ''; }
               el('dFile').textContent = [name, size, dims].filter(function (s) { return s; }).join(' · ');
               el('dWatch').href = watch; el('dWatch').style.display = watch ? '' : 'none';
               el('dExplore').href = explore; el('dExplore').style.display = explore ? '' : 'none';
@@ -819,10 +851,35 @@ public class ScheduleGuide : UserControl
     private static string NavigationScript()
     {
         return """
-            function pick(tile) {
+            // The panel shows the first tile
+            function choose(list) {
               document.querySelectorAll('.tile.sel').forEach(function (t) { t.classList.remove('sel'); });
-              tile.classList.add('sel');
-              fill(tile, '');
+              chosen = list;
+              list.forEach(function (i) { tileAt(i).classList.add('sel'); });
+              if (list.length > 0) { fill(tileAt(list[0]), ''); }
+            }
+            function pick(tile) {
+              anchor = Number(tile.dataset.i);
+              choose([anchor]);
+            }
+            function withTiles(list, more) {
+              return list.concat(more.filter(function (i) { return list.indexOf(i) < 0; })).sort(function (a, b) { return a - b; });
+            }
+            // Ctrl and Shift work as in the list; a Shift range stays in the week shown
+            function clicked(tile, e) {
+              var i = Number(tile.dataset.i);
+              if (e.shiftKey && anchor >= 0 && tileAt(anchor).closest('.week').id === 'w' + shown) {
+                var range = [];
+                for (var r = Math.min(anchor, i); r <= Math.max(anchor, i); r++) { range.push(r); }
+                choose(e.ctrlKey ? withTiles(chosen, range) : range);
+              } else if (e.ctrlKey) {
+                anchor = i;
+                if (chosen.indexOf(i) < 0) { choose(withTiles(chosen, [i])); }
+                else if (chosen.length > 1) { choose(chosen.filter(function (c) { return c !== i; })); }
+              } else {
+                pick(tile);
+              }
+              send('select', chosen.join(','));
             }
             // paged is Earlier / Today / Later, which leave the day picked on the calendar
             function showWeek(w, day, paged) {
@@ -840,23 +897,41 @@ public class ScheduleGuide : UserControl
               var head = day ? week.querySelector('.day-head[data-date="' + day + '"]') : null;
               if (head) { head.classList.add('picked'); }
               window.scrollTo(0, 0);
+              if (chosen.length > 1) { el('dLabel').textContent = selectedText(); }
               send(paged ? 'paged' : 'week', w);
             }
-            function selectTile(i) {
-              var tile = tileAt(i);
+            // The list's selection; a day picked on the calendar stays outlined while its week is shown
+            function selectTiles(text) {
+              var list = text ? text.split(',').map(Number) : [];
+              if (list.length === 0) {
+                // Nothing selected in the list
+                if (chosen.length > 0) { choose([]); fill(tileAt(current), ''); send('look', current); }
+                return;
+              }
+              var tile = tileAt(list[0]);
               if (!tile) { return; }
-              showWeek(Number(tile.closest('.week').id.substring(1)), '', false);
-              pick(tile);
-              send('look', i);
+              var w = Number(tile.closest('.week').id.substring(1));
+              var head = document.querySelector('.day-head.picked');
+              showWeek(w, head && w === shown ? head.dataset.date : '', false);
+              anchor = list[0];
+              choose(list);
+              send('look', list[0]);
             }
             function showDay(day) {
               var w = Math.floor((Date.parse(day) - Date.parse(firstDay)) / (days * 86400000));
               showWeek(w, day, false);
             }
             document.querySelectorAll('.tile').forEach(function (tile) {
-              tile.addEventListener('click', function () { pick(tile); send('select', tile.dataset.i); });
-              tile.addEventListener('dblclick', function () { send('open', tile.dataset.i); });
-              tile.addEventListener('contextmenu', function (e) { e.preventDefault(); pick(tile); send('menu', tile.dataset.i); });
+              tile.addEventListener('click', function (e) { clicked(tile, e); });
+              // Shift click would otherwise select the panel's text
+              tile.addEventListener('mousedown', function (e) { if (e.shiftKey) { e.preventDefault(); } });
+              tile.addEventListener('dblclick', function () { pick(tile); send('open', tile.dataset.i); });
+              // A right click on one of several selected tiles is for all of them
+              tile.addEventListener('contextmenu', function (e) {
+                e.preventDefault();
+                if (chosen.indexOf(Number(tile.dataset.i)) < 0) { pick(tile); }
+                send('menu', chosen.join(','));
+              });
             });
             document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
             document.addEventListener('mousedown', function () { send('dismiss', 0); });
@@ -866,7 +941,7 @@ public class ScheduleGuide : UserControl
             new ResizeObserver(function () { document.documentElement.style.setProperty('--top', guideTop.offsetHeight + 'px'); }).observe(guideTop);
             showWeek(startWeek, picked, false);
             var start = featured >= 0 ? tileAt(featured) : null;
-            if (start) { fill(start, featuredLabel); send('look', featured); }
+            if (start) { if (chosen.length > 0) { choose(chosen); } else { fill(start, featuredLabel); } send('look', featured); }
             else { setFile(page, '', '', '', '', ''); el('dSearch').style.display = 'none'; el('dNetwork').style.display = 'none'; el('dLogo').style.display = 'none'; }
             send('ready', 0);
             """;

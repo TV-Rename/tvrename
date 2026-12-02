@@ -1961,7 +1961,7 @@ public partial class UI : Form, IDialogParent
             return;
         }
 
-        ProcessedEpisode? ei = lvWhenToWatch.FirstSelected();
+        ProcessedEpisode? ei = SynopsisEpisode();
         if (ei != null)
         {
             switchToWhenOpenMyShows = ei;
@@ -1990,6 +1990,15 @@ public partial class UI : Form, IDialogParent
 
             calendarBeingUpdated = false;
         }
+    }
+
+    // In the Guide the synopsis is for the episode in its details panel
+    private ProcessedEpisode? SynopsisEpisode()
+    {
+        List<ProcessedEpisode> selected = lvWhenToWatch.Selected();
+        return tcSchedule.SelectedTab == tpScheduleGuide && scheduleGuide.SelectedEpisodes is [var shown, ..] && selected.Contains(shown)
+            ? shown
+            : selected.FirstOrDefault();
     }
 
     private async void lvWhenToWatch_DoubleClick(object sender, EventArgs e)
@@ -2061,6 +2070,8 @@ public partial class UI : Form, IDialogParent
                 }
             }
         }
+        // The day's episodes are selected in the Guide too
+        ShowSelectionInGuide();
         lvWhenToWatch.Focus();
     }
 
@@ -2072,7 +2083,7 @@ public partial class UI : Form, IDialogParent
         if (guide)
         {
             // the list's filters may have changed while it was showing
-            FillScheduleGuide();
+            ShowSelectionInGuide();
         }
         tsbScheduleGuideFilter.Visible = guide;
         tsbScheduleGuideTiles.Visible = guide;
@@ -2086,7 +2097,17 @@ public partial class UI : Form, IDialogParent
     private void FillScheduleGuide()
     {
         List<ProcessedEpisode> shown = [.. lvWhenToWatch.FilteredObjects.OfType<ProcessedEpisode>()];
-        scheduleGuide.SetEpisodes(shown, lvWhenToWatch.FirstSelected(), recentEps.Count() - shown.Count);
+        scheduleGuide.SetEpisodes(shown, lvWhenToWatch.Selected(), recentEps.Count() - shown.Count);
+    }
+
+    // The synopsis follows the Guide's details panel
+    private void ShowSelectionInGuide()
+    {
+        FillScheduleGuide();
+        if (lvWhenToWatch.Selected().Count > 1)
+        {
+            lvWhenToWatch_Click(lvWhenToWatch, EventArgs.Empty);
+        }
     }
 
     // A pick filters the list's own column, so the list and the Guide stay in step
@@ -2160,31 +2181,33 @@ public partial class UI : Form, IDialogParent
     }
 
     // The Guide works through the list's selection, so the list's own handlers do the rest
-    private void SelectInSchedule(ProcessedEpisode ep)
+    private void SelectInSchedule(IReadOnlyList<ProcessedEpisode> eps)
     {
-        if (lvWhenToWatch.Selected() is not [var only] || only != ep)
+        List<ProcessedEpisode> current = lvWhenToWatch.Selected();
+        if (current.Count != eps.Count || !current.TrueForAll(eps.Contains))
         {
-            lvWhenToWatch.SelectedObjects = new List<ProcessedEpisode> { ep };
+            lvWhenToWatch.SelectedObjects = eps.ToList();
         }
     }
 
-    private void ScheduleGuide_EpisodeSelected(object? sender, ProcessedEpisode ep) => SelectInSchedule(ep);
+    private void ScheduleGuide_EpisodeSelected(object? sender, ProcessedEpisode ep) => SelectInSchedule(scheduleGuide.SelectedEpisodes);
 
     private void ScheduleGuide_EpisodeOpened(object? sender, ProcessedEpisode ep)
     {
-        SelectInSchedule(ep);
+        SelectInSchedule([ep]);
         lvWhenToWatch_DoubleClick(sender!, EventArgs.Empty);
     }
 
+    // Several selected tiles get the list's menu for several episodes
     private async void ScheduleGuide_EpisodeRightClicked(object? sender, ProcessedEpisode ep)
     {
-        SelectInSchedule(ep);
+        SelectInSchedule(scheduleGuide.SelectedEpisodes);
         await WtwRightClickOnShowAsync(Cursor.Position);
     }
 
     private void ScheduleGuide_EpisodeSearched(object? sender, ProcessedEpisode ep)
     {
-        SelectInSchedule(ep);
+        SelectInSchedule([ep]);
         bnWTWBTSearch_Click(sender, EventArgs.Empty);
     }
 
