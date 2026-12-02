@@ -344,7 +344,7 @@ public static class API
             long nowTime = TimeHelpers.UnixUtcNow();
             if (maxUpdateTime > nowTime)
             {
-                int buffer = 10.Seconds().Seconds;
+                int buffer = 30.Seconds().Seconds;
                 string message = $"Assuming up to date: Update time from TVDB API is greater than current time for {maxUpdateTime} > {nowTime} ({maxUpdateTime.FromUnixTime().ToLocalTime()} > {nowTime.FromUnixTime().ToLocalTime()})";
                 if (maxUpdateTime > nowTime + buffer)
                 {

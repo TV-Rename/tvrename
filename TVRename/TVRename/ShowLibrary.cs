@@ -167,9 +167,18 @@ public class ShowLibrary : ConcurrentDictionary<ShowConfiguration, int>
                 return null;
             case 1:
                 return matching.First();
+            case 2:
+                {
+                    ShowConfiguration first = matching.First();
+                    ShowConfiguration second = matching.Last();
+                    Remove(second);
+                    Logger.Warn($"Searched for {id} on {provider.PrettyPrint()} TV Show Library has 2: {first}, {second}. Merging...");
+                    first.TakeBestFrom(second, true);
+                    return first;
+                }
         }
 
-        //OK we have multiple!!
+        //OK we still have multiple!!
         Logger.Error($"Searched for {id} on {provider.PrettyPrint()} TV Show Library has multiple: {matching.Select(x => x.ToString()).ToCsv()}");
         return matching.FirstOrDefault(x => x.Provider == provider) ?? matching.First();
     }
