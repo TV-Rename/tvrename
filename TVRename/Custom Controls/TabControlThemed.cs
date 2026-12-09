@@ -8,6 +8,7 @@
 
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
+using CefSharp.WinForms;
 using TVRename.Forms;
 
 namespace TVRename;
@@ -32,6 +33,31 @@ public class TabControlThemed : TabControl
         {
             Invalidate();
         }
+    }
+
+    protected override void OnParentChanged(EventArgs e)
+    {
+        // Dark mode creates the handle before the form scales, so let it be created later as in Light
+        if (ThemeManager.IsDark && IsHandleCreated && Parent is { IsHandleCreated: false } && !HasBrowser(this))
+        {
+            DestroyHandle();
+        }
+
+        base.OnParentChanged(e);
+    }
+
+    // Destroying the handle would close an embedded browser
+    private static bool HasBrowser(Control control)
+    {
+        foreach (Control child in control.Controls)
+        {
+            if (child is ChromiumWebBrowser { IsHandleCreated: true } || HasBrowser(child))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected override void WndProc(ref Message m)
