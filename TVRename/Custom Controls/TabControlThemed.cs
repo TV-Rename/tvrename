@@ -179,7 +179,8 @@ public class TabControlThemed : TabControl
 
             TabPage page = TabPages[i];
             Rectangle textArea = tab;
-            if (TabImage(page) is { } image)
+            using Image? image = TabImage(page);
+            if (image is not null)
             {
                 int y = tab.Top + ((tab.Height - image.Height) / 2);
                 g.DrawImage(image, tab.Left + 6, y, image.Width, image.Height);

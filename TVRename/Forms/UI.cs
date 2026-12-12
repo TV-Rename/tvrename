@@ -5046,12 +5046,15 @@ public partial class UI : Form, IDialogParent
         {
             ScaleBitmapLogicalToDevice(ref bit);
 
-            float xIndent = (tabBounds.Value.Width - bit.Width) / 2.0f;
+            // Images[] makes a new copy each time, so dispose of it
+            using Bitmap icon = bit;
+
+            float xIndent = (tabBounds.Value.Width - icon.Width) / 2.0f;
             float x = tabBounds.Value.X + xIndent;
             float y = tabBounds.Value.Y + INDENT;
-            g.DrawImage(bit, x, y);
+            g.DrawImage(icon, x, y);
 
-            Rectangle textarea = tabBounds.Value with { Y = tabBounds.Value.Y + INDENT + bit.Height, Height = tabBounds.Value.Height - (INDENT + bit.Height) };
+            Rectangle textarea = tabBounds.Value with { Y = tabBounds.Value.Y + INDENT + icon.Height, Height = tabBounds.Value.Height - (INDENT + icon.Height) };
 
             using SolidBrush fore = new(ForeColor);
             g.DrawString(tabPage.Text, tabPage.Font, fore, textarea, stringFlags);
