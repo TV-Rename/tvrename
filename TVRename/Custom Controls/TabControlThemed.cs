@@ -21,6 +21,9 @@ public class TabControlThemed : TabControl
     // How far the line joining the selected tab to its page reaches past the tab
     private const int JOIN_MARGIN = 2;
 
+    // Gap between the left of a tab and its image
+    private const int IMAGE_INDENT = 6;
+
     // Byte order of a 32 bpp pixel
     private const int BLUE = 0;
     private const int GREEN = 1;
@@ -196,8 +199,8 @@ public class TabControlThemed : TabControl
         }
 
         int y = tab.Top + ((tab.Height - image.Height) / 2);
-        g.DrawImage(image, tab.Left + 6, y, image.Width, image.Height);
-        return Rectangle.FromLTRB(tab.Left + 6 + image.Width, tab.Top, tab.Right, tab.Bottom);
+        g.DrawImage(image, tab.Left + IMAGE_INDENT, y, image.Width, image.Height);
+        return Rectangle.FromLTRB(tab.Left + IMAGE_INDENT + image.Width, tab.Top, tab.Right, tab.Bottom);
     }
 
     private void JoinSelectedTab(Graphics g, Rectangle tab, Rectangle pane, Color pageBack)
