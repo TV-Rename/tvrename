@@ -178,19 +178,26 @@ public class TabControlThemed : TabControl
             }
 
             TabPage page = TabPages[i];
-            Rectangle textArea = tab;
-            using Image? image = TabImage(page);
-            if (image is not null)
-            {
-                int y = tab.Top + ((tab.Height - image.Height) / 2);
-                g.DrawImage(image, tab.Left + 6, y, image.Width, image.Height);
-                textArea = Rectangle.FromLTRB(tab.Left + 6 + image.Width, tab.Top, tab.Right, tab.Bottom);
-            }
+            Rectangle textArea = DrawTabImage(g, page, tab);
 
             Color text = page.Enabled ? T.Text : T.DisabledText;
             TextRenderer.DrawText(g, page.Text, Font, textArea, text,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
+    }
+
+    // Returns the space left for the tab's text
+    private Rectangle DrawTabImage(Graphics g, TabPage page, Rectangle tab)
+    {
+        using Image? image = TabImage(page);
+        if (image is null)
+        {
+            return tab;
+        }
+
+        int y = tab.Top + ((tab.Height - image.Height) / 2);
+        g.DrawImage(image, tab.Left + 6, y, image.Width, image.Height);
+        return Rectangle.FromLTRB(tab.Left + 6 + image.Width, tab.Top, tab.Right, tab.Bottom);
     }
 
     private void JoinSelectedTab(Graphics g, Rectangle tab, Rectangle pane, Color pageBack)
