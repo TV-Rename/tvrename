@@ -5119,6 +5119,11 @@ public partial class UI : Form, IDialogParent
 
         await UpdateIconsAsync(new DirFilesCache(), token);
 
+        if (lvWhenToWatch.IsDisposed)
+        {
+            return;
+        }
+
         FillScheduleGuide();
     }
 
@@ -5135,6 +5140,11 @@ public partial class UI : Form, IDialogParent
         ThreadSafeCounter c = new();
         List<ProcessedEpisode> rowsToUpdate = [];
 
+        if (lvWhenToWatch.IsDisposed)
+        {
+            return;
+        }
+
         lvWhenToWatch.Invoke(new MethodInvoker(delegate
         {
             rowsToUpdate = lvWhenToWatch.AllObjects();
@@ -5144,7 +5154,24 @@ public partial class UI : Form, IDialogParent
             Task x = Parallel.ForEachAsync(
                 rowsToUpdate,
                 options,
-                async (episode, token) => await UpdateIconAsync(episode, dfc)
+                async (episode, token) =>
+                {
+                    // Stop once TV Rename is closing
+                    if (Disposing || IsDisposed)
+                    {
+                        return;
+                    }
+
+                    try
+                    {
+                        await UpdateIconAsync(episode, dfc);
+                    }
+                    catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException && (Disposing || IsDisposed))
+                    {
+                        // Closed while updating, doesn't matter
+                        Logger.Warn("Schedule closed while updating its icons");
+                    }
+                }
             );
             _shutdownManager.TrackTask(x);
             await x;
