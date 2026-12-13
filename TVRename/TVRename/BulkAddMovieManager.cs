@@ -364,7 +364,7 @@ public class BulkAddMovieManager(TVDoc doc)
 
         CurrentPhase.Reset();
 
-        foreach (string folder in TVSettings.Instance.MovieLibraryFolders)
+        foreach (string folder in TVSettings.Instance.MovieLibraryFolders.ToList())
         {
             CurrentPhaseDirectory.Reset();
             CurrentPhaseTotalDirectory.Reset(1);
