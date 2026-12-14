@@ -9,6 +9,7 @@
 
 using Humanizer;
 using Newtonsoft.Json;
+using Polly.Timeout;
 using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
@@ -619,6 +620,14 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
             LastErrorMessage = wex.LoggableDetails();
             // ReSharper disable once ThrowFromCatchWithNoInnerException
             throw new SourceConnectivityException(errorMessage, wex);
+        }
+        catch (TimeoutRejectedException ex)
+        {
+            LOGGER.Warn($"Error {errorMessage}: {ex.Message}");
+
+            SayNothing();
+            LastErrorMessage = ex.Message;
+            throw new SourceConnectivityException(errorMessage, ex);
         }
         catch (OperationCanceledException ex)
         {
