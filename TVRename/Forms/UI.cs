@@ -5058,12 +5058,15 @@ public partial class UI : Form, IDialogParent
         {
             ScaleBitmapLogicalToDevice(ref bit);
 
-            float xIndent = (tabBounds.Value.Width - bit.Width) / 2.0f;
+            // Images[] makes a new copy each time, so dispose of it
+            using Bitmap icon = bit;
+
+            float xIndent = (tabBounds.Value.Width - icon.Width) / 2.0f;
             float x = tabBounds.Value.X + xIndent;
             float y = tabBounds.Value.Y + INDENT;
-            g.DrawImage(bit, x, y);
+            g.DrawImage(icon, x, y);
 
-            Rectangle textarea = tabBounds.Value with { Y = tabBounds.Value.Y + INDENT + bit.Height, Height = tabBounds.Value.Height - (INDENT + bit.Height) };
+            Rectangle textarea = tabBounds.Value with { Y = tabBounds.Value.Y + INDENT + icon.Height, Height = tabBounds.Value.Height - (INDENT + icon.Height) };
 
             using SolidBrush fore = new(ForeColor);
             g.DrawString(tabPage.Text, tabPage.Font, fore, textarea, stringFlags);
@@ -5128,6 +5131,11 @@ public partial class UI : Form, IDialogParent
 
         await UpdateIconsAsync(new DirFilesCache(), token);
 
+        if (lvWhenToWatch.IsDisposed)
+        {
+            return;
+        }
+
         FillScheduleGuide();
     }
 
@@ -5144,6 +5152,11 @@ public partial class UI : Form, IDialogParent
         ThreadSafeCounter c = new();
         List<ProcessedEpisode> rowsToUpdate = [];
 
+        if (lvWhenToWatch.IsDisposed)
+        {
+            return;
+        }
+
         lvWhenToWatch.Invoke(new MethodInvoker(delegate
         {
             rowsToUpdate = lvWhenToWatch.AllObjects();
@@ -5153,7 +5166,24 @@ public partial class UI : Form, IDialogParent
             Task x = Parallel.ForEachAsync(
                 rowsToUpdate,
                 options,
-                async (episode, token) => await UpdateIconAsync(episode, dfc)
+                async (episode, token) =>
+                {
+                    // Stop once TV Rename is closing
+                    if (Disposing || IsDisposed)
+                    {
+                        return;
+                    }
+
+                    try
+                    {
+                        await UpdateIconAsync(episode, dfc);
+                    }
+                    catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException && (Disposing || IsDisposed))
+                    {
+                        // Closed while updating, doesn't matter
+                        Logger.Warn("Schedule closed while updating its icons");
+                    }
+                }
             );
             _shutdownManager.TrackTask(x);
             await x;

@@ -317,7 +317,7 @@ public class BulkAddSeriesManager(TVDoc doc)
         int c = TVSettings.Instance.LibraryFolders.Count;
 
         int c2 = 0;
-        foreach (string folder in TVSettings.Instance.LibraryFolders)
+        foreach (string folder in TVSettings.Instance.LibraryFolders.ToList())
         {
             handler?.Report(new ScanProgressReport
             {

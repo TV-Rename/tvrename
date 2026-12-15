@@ -236,6 +236,14 @@ public partial class RecommendationView : Form
                 _ => throw new NotSupportedException($"media = {media} is not supported by {System.Reflection.MethodBase.GetCurrentMethod()}")
             };
         }
+        catch (SourceConnectivityException ex)
+        {
+            Logger.Warn(ex.ErrorText());
+        }
+        catch (OperationCanceledException ex)
+        {
+            Logger.LogOperationCanceledException("Error obtaining recommendations:", ex);
+        }
         catch (Exception ex)
         {
             Logger.Fatal(ex, "UNHANDLED error obtinaing recommendations");

@@ -8,6 +8,7 @@
 
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
+using CefSharp.WinForms;
 using TVRename.Forms;
 
 namespace TVRename;
@@ -19,6 +20,9 @@ public class TabControlThemed : TabControl
 
     // How far the line joining the selected tab to its page reaches past the tab
     private const int JOIN_MARGIN = 2;
+
+    // Gap between the left of a tab and its image
+    private const int IMAGE_INDENT = 6;
 
     // Byte order of a 32 bpp pixel
     private const int BLUE = 0;
@@ -32,6 +36,31 @@ public class TabControlThemed : TabControl
         {
             Invalidate();
         }
+    }
+
+    protected override void OnParentChanged(EventArgs e)
+    {
+        // Dark mode creates the handle before the form scales, so let it be created later as in Light
+        if (ThemeManager.IsDark && IsHandleCreated && Parent is { IsHandleCreated: false } && !HasBrowser(this))
+        {
+            DestroyHandle();
+        }
+
+        base.OnParentChanged(e);
+    }
+
+    // Destroying the handle would close an embedded browser
+    private static bool HasBrowser(Control control)
+    {
+        foreach (Control child in control.Controls)
+        {
+            if (child is ChromiumWebBrowser { IsHandleCreated: true } || HasBrowser(child))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected override void WndProc(ref Message m)
@@ -152,18 +181,26 @@ public class TabControlThemed : TabControl
             }
 
             TabPage page = TabPages[i];
-            Rectangle textArea = tab;
-            if (TabImage(page) is { } image)
-            {
-                int y = tab.Top + ((tab.Height - image.Height) / 2);
-                g.DrawImage(image, tab.Left + 6, y, image.Width, image.Height);
-                textArea = Rectangle.FromLTRB(tab.Left + 6 + image.Width, tab.Top, tab.Right, tab.Bottom);
-            }
+            Rectangle textArea = DrawTabImage(g, page, tab);
 
             Color text = page.Enabled ? T.Text : T.DisabledText;
             TextRenderer.DrawText(g, page.Text, Font, textArea, text,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
+    }
+
+    // Returns the space left for the tab's text
+    private Rectangle DrawTabImage(Graphics g, TabPage page, Rectangle tab)
+    {
+        using Image? image = TabImage(page);
+        if (image is null)
+        {
+            return tab;
+        }
+
+        int y = tab.Top + ((tab.Height - image.Height) / 2);
+        g.DrawImage(image, tab.Left + IMAGE_INDENT, y, image.Width, image.Height);
+        return Rectangle.FromLTRB(tab.Left + IMAGE_INDENT + image.Width, tab.Top, tab.Right, tab.Bottom);
     }
 
     private void JoinSelectedTab(Graphics g, Rectangle tab, Rectangle pane, Color pageBack)
