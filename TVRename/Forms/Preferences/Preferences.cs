@@ -177,6 +177,7 @@ public partial class Preferences : Form
     private void ValidateFileExtensions()
     {
         ValidateExtensions(txtEmptyIgnoreExtensions, tbFolderDeleting);
+        ValidateExtensions(txtDangerousExtensions, tbFolderDeleting);
         ValidateExtensions(txtVideoExtensions, tbFilesAndFolders);
         ValidateExtensions(txtSubtitleExtensions, tbFilesAndFolders);
         ValidateExtensionsWithoutDot(txtOtherExtensions, tbFilesAndFolders);
@@ -463,6 +464,9 @@ public partial class Preferences : Form
         s.Tidyup.EmptyIgnoreExtensionList = txtEmptyIgnoreExtensions.Text;
         s.Tidyup.EmptyMaxSizeCheck = cbEmptyMaxSize.Checked;
         s.Tidyup.EmptyMaxSizeMB = txtEmptyMaxSize.Text.ToInt(100);
+
+        s.dangerousExtensionsString = txtDangerousExtensions.Text;
+        s.RemoveDangerousExtensions = cbRemoveDanger.Checked;
 
         s.BulkAddCompareNoVideoFolders = cbIgnoreNoVideoFolders.Checked;
         s.BulkAddIgnoreRecycleBin = cbIgnoreRecycleBin.Checked;
@@ -920,6 +924,9 @@ public partial class Preferences : Form
         tbPreferredRSSTerms.Text = s.GetPreferredRSSSearchTermsString();
         tbUnwantedRSSTerms.Text = s.GetUnwantedRSSSearchTermsString();
 
+        cbRemoveDanger.Checked = s.RemoveDangerousExtensions;
+        txtDangerousExtensions.Text = s.GetDangerousExtensionsString();
+
         cbKeepTogether.Checked = s.KeepTogether;
         cbLeadingZero.Checked = s.LeadingZeroOnSeason;
         chkShowAccessibilityOptions.Checked = s.ShowAccessibilityOptions;
@@ -1230,7 +1237,7 @@ public partial class Preferences : Form
     private RadioButton ChooseRadioButton(qBitTorrent.qBitTorrentAPIVersion sQBitTorrentApiVersion)
     {
         return sQBitTorrentApiVersion switch
-        {       
+        {
             TVRename.qBitTorrent.qBitTorrentAPIVersion.v0 => rdoqBitTorrentAPIVersionv0,
             TVRename.qBitTorrent.qBitTorrentAPIVersion.v1 => rdoqBitTorrentAPIVersionv1,
             TVRename.qBitTorrent.qBitTorrentAPIVersion.v2 => rdoqBitTorrentAPIVersionv2,
@@ -1527,6 +1534,12 @@ public partial class Preferences : Form
 
     private void EnableDisable()
     {
+        txtDangerousExtensions.Enabled = cbRemoveDanger.Checked;
+        txtEmptyIgnoreExtensions.Enabled = cbEmptyIgnoreExtensions.Checked;
+        txtEmptyIgnoreWords.Enabled = cbEmptyIgnoreWords.Checked;
+        txtEmptyMaxSize.Enabled = cbEmptyMaxSize.Checked;
+        tbCleanUpDownloadDirMoviesLength.Enabled = cbCleanUpDownloadDirMoviesLength.Checked;
+
         bnRemoveDefinedColor.Enabled = lvwDefinedColors.SelectedItems.Count == 1;
         txtKeepTogether.Enabled = cbKeepTogether.Checked && cbKeepTogetherMode.Text != "All";
         gbRSS.Enabled = cbSearchRSS.Checked;
@@ -2341,10 +2354,5 @@ public partial class Preferences : Form
         }
 
         t.Text = t.Text.IntegerCharactersOnly();
-    }
-
-    private void tbSeasonSearchTerms_TextChanged(object sender, EventArgs e)
-    {
-
     }
 }

@@ -14,13 +14,6 @@ internal class ShowsHtml(List<ShowConfiguration> shows) : ShowsExporter(shows)
 
     protected override string Location() => TVSettings.Instance.ExportShowsHTMLTo;
 
-    /// <exception cref="ArgumentException">Locaiton is not valid.</exception>
-    /// <exception cref="UnauthorizedAccessException">Access is denied.</exception>
-    /// <exception cref="System.IO.DirectoryNotFoundException">The specified path is invalid (for example, it is on an unmapped drive).</exception>
-    /// <exception cref="System.Security.SecurityException">The caller does not have the required permission.</exception>
-    /// <exception cref="ArgumentNullException"></exception>
-    /// <exception cref="System.IO.IOException"></exception>
-    /// <exception cref="System.IO.PathTooLongException">The specified path, file name, or both exceed the system-defined maximum length.</exception>
     protected override async Task DoAsync()
     {
         using System.IO.StreamWriter file = new(Location());
@@ -32,6 +25,11 @@ internal class ShowsHtml(List<ShowConfiguration> shows) : ShowsExporter(shows)
                 file.WriteLine(CreateHtml(si));
             }
             catch (System.IO.IOException ex)
+            {
+                LOGGER.Warn(ex,
+                    $"Skipped adding {si.ShowName} to the output HTML as there was an error. Please try later.");
+            }
+            catch (UnauthorizedAccessException ex)
             {
                 LOGGER.Warn(ex,
                     $"Skipped adding {si.ShowName} to the output HTML as there was an error. Please try later.");

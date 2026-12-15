@@ -15,7 +15,6 @@ using Polly.Retry;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using TMDbLib.Objects.Authentication;
 
 
 namespace TVRename;

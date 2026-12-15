@@ -46,6 +46,7 @@ public sealed class TVSettings
     private const string OtherExtensionsStringDEFAULT = ".srt;.nfo;.txt;.tbn";
     private const string keepTogetherExtensionsStringDEFAULT = ".srt;.nfo;.txt;.tbn";
     private const string subtitleExtensionsStringDEFAULT = ".srt;.sub;.sbv;.idx;.ifo;.smi;.ass;.ssa;.smi;.rt;.aqt;.jss;.cvd;.dks;.ttxt;.mpl;.pjs;.psb;.ssf;.svcd;.usf";
+    private const string dangerousExtensionsStringDEFAULT = ".exe;.bat;.cmd;.vbs;.js;.ps1;.msi;.scr;.lnk;.jar;.hta;.docm;.msi;.com;.pif;.gadget;.apk;.vbe;.jse;.wsf;.reg;.inf;.dll;.sys;.xlsm;.pptm;.dotm;.xltm;.potm;.zip;.rar;.7z;.iso";
 
     #region FolderJpgIsType enum
 
@@ -189,6 +190,7 @@ public sealed class TVSettings
     public bool ForceLowercaseFilenames = false;
     public bool IgnoreSamples = true;
     public bool KeepTogether = true;
+    public bool RemoveDangerousExtensions = false;
     public bool LeadingZeroOnSeason = false;
     public bool LeaveOriginals = false;
     public bool MissingCheck = true;
@@ -248,6 +250,8 @@ public sealed class TVSettings
     public string keepTogetherExtensionsString;
 
     private IEnumerable<string> KeepTogetherExtensionsArray => Convert(keepTogetherExtensionsString);
+    public string dangerousExtensionsString = dangerousExtensionsStringDEFAULT;
+    public IEnumerable<string> DangerousExtensionsArray => Convert(dangerousExtensionsString);
 
     public string subtitleExtensionsString;
 
@@ -673,6 +677,8 @@ public sealed class TVSettings
         new XElement("AutomateAutoAddWhenOneShowFound", AutomateAutoAddWhenOneShowFound),
         new XElement("AutomateAutoAddWhenOneMovieFound", AutomateAutoAddWhenOneMovieFound),
         new XElement("SubsFolderNamesString", SubsFolderNamesString),
+        new XElement("DangerousExtensionString", dangerousExtensionsString ),
+        new XElement("RemoveDangerousExtensions", RemoveDangerousExtensions),
 
         new XElement("ChooseWhenMultipleEpisodesMatch", ChooseWhenMultipleEpisodesMatch),
 
@@ -842,6 +848,9 @@ public sealed class TVSettings
     public string GetOtherExtensionsString() => OtherExtensionsString;
 
     public string GetKeepTogetherString() => keepTogetherExtensionsString;
+   
+    public string GetDangerousExtensionsString() => dangerousExtensionsString;
+
 
     public bool RunPeriodicCheck() => runPeriodicCheck;
 
@@ -1535,6 +1544,9 @@ public sealed class TVSettings
         UnattendedMultiActionOutcome = xmlSettings.ExtractEnum("UnattendedMultiActionOutcome", DuplicateActionOutcome.IgnoreAll);
         UserMultiActionOutcome = xmlSettings.ExtractEnum("UserMultiActionOutcome", DuplicateActionOutcome.MostSeeders);
         DefMovieFolderFormat = xmlSettings.ExtractEnum("DefMovieFolderFormat", MovieConfiguration.MovieFolderFormat.singleDirectorySingleFile);
+
+        RemoveDangerousExtensions = xmlSettings.ExtractBool("RemoveDangerousExtensions", false);
+        dangerousExtensionsString = xmlSettings.ExtractString("DangerousExtensionString", dangerousExtensionsStringDEFAULT);
 
         SearchJackett = xmlSettings.ExtractBool("SearchJackett", false);
         UseJackettTextSearch = xmlSettings.ExtractBool("UseJackettTextSearch", false);

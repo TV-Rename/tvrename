@@ -75,6 +75,10 @@ namespace TVRename.Forms
             label98 = new Label();
             upDownScanSeconds = new DomainUpDown();
             tbPostPenders = new TextBox();
+            lblTheme = new Label();
+            cbTheme = new ComboBox();
+            llThemeFolder = new LinkLabel();
+            txtDangerousExtensions = new TextBox();
             colorDialog = new ColorDialog();
             cmDefaults = new ContextMenuStrip(components);
             KODIToolStripMenuItem = new ToolStripMenuItem();
@@ -112,9 +116,6 @@ namespace TVRename.Forms
             label6 = new Label();
             chkShowInTaskbar = new CheckBox();
             cbNotificationIcon = new CheckBox();
-            lblTheme = new Label();
-            cbTheme = new ComboBox();
-            llThemeFolder = new LinkLabel();
             pbDisplay = new PictureBox();
             tpRSSJSONSearch = new TabPage();
             pbRSSJSONSearch = new PictureBox();
@@ -204,6 +205,7 @@ namespace TVRename.Forms
             label26 = new Label();
             txtRSSuTorrentPath = new TextBox();
             tbSearchFolders = new TabPage();
+            cbDeferMovesToSystem = new CheckBox();
             chkUseSearchFullPathWhenMatchingShows = new CheckBox();
             groupBox8 = new GroupBox();
             cbMovieHigherQuality = new CheckBox();
@@ -257,6 +259,8 @@ namespace TVRename.Forms
             bnMCPresets = new Button();
             pbMediaCenter = new PictureBox();
             tbFolderDeleting = new TabPage();
+            groupBox30 = new GroupBox();
+            cbRemoveDanger = new CheckBox();
             cbDeleteMovieFromDisk = new CheckBox();
             groupBox28 = new GroupBox();
             cbCleanUpDownloadDirMoviesLength = new CheckBox();
@@ -528,7 +532,6 @@ namespace TVRename.Forms
             cboUpdateCheckInterval = new ComboBox();
             optUpdateCheckInterval = new RadioButton();
             optUpdateCheckAlways = new RadioButton();
-            cbDeferMovesToSystem = new CheckBox();
             cmDefaults.SuspendLayout();
             tpDisplay.SuspendLayout();
             groupBox11.SuspendLayout();
@@ -559,6 +562,7 @@ namespace TVRename.Forms
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pbMediaCenter).BeginInit();
             tbFolderDeleting.SuspendLayout();
+            groupBox30.SuspendLayout();
             groupBox28.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pbFolderDeleting).BeginInit();
             tbAutoExport.SuspendLayout();
@@ -808,7 +812,6 @@ namespace TVRename.Forms
             tbSeasonSearchTerms.Size = new Size(310, 23);
             tbSeasonSearchTerms.TabIndex = 22;
             toolTip1.SetToolTip(tbSeasonSearchTerms, "Which terms should the system look for in directory\r\nnames that indicate that the folder contains a season's\r\nworth of episodes for a show.\r\nThey should be separated by a semi-colon - ; ");
-            tbSeasonSearchTerms.TextChanged += tbSeasonSearchTerms_TextChanged;
             // 
             // chkForceBulkAddToUseSettingsOnly
             // 
@@ -1015,6 +1018,51 @@ namespace TVRename.Forms
             tbPostPenders.Size = new Size(187, 23);
             tbPostPenders.TabIndex = 46;
             toolTip1.SetToolTip(tbPostPenders, "Which terms should the system look move to the end of a show/movie name?");
+            // 
+            // lblTheme
+            // 
+            lblTheme.AutoSize = true;
+            lblTheme.Location = new Point(204, 142);
+            lblTheme.Margin = new Padding(4, 0, 4, 0);
+            lblTheme.Name = "lblTheme";
+            lblTheme.Size = new Size(47, 15);
+            lblTheme.TabIndex = 47;
+            lblTheme.Text = "The&me:";
+            toolTip1.SetToolTip(lblTheme, "Light is the standard look. Other themes come from the .theme.xml files in the Themes folder;\r\ncopy one, change its colours and it appears here. A new theme is used the next time TV Rename starts.");
+            // 
+            // cbTheme
+            // 
+            cbTheme.DropDownStyle = ComboBoxStyle.DropDownList;
+            cbTheme.DropDownWidth = 220;
+            cbTheme.FormattingEnabled = true;
+            cbTheme.Location = new Point(257, 138);
+            cbTheme.Margin = new Padding(4, 3, 4, 3);
+            cbTheme.Name = "cbTheme";
+            cbTheme.Size = new Size(176, 23);
+            cbTheme.TabIndex = 48;
+            toolTip1.SetToolTip(cbTheme, "Light is the standard look. Other themes come from the .theme.xml files in the Themes folder;\r\ncopy one, change its colours and it appears here. A new theme is used the next time TV Rename starts.");
+            // 
+            // llThemeFolder
+            // 
+            llThemeFolder.AutoSize = true;
+            llThemeFolder.Location = new Point(438, 142);
+            llThemeFolder.Margin = new Padding(4, 0, 4, 0);
+            llThemeFolder.Name = "llThemeFolder";
+            llThemeFolder.Size = new Size(40, 15);
+            llThemeFolder.TabIndex = 49;
+            llThemeFolder.TabStop = true;
+            llThemeFolder.Text = "Folder";
+            toolTip1.SetToolTip(llThemeFolder, "Open the folder that holds the theme files");
+            llThemeFolder.LinkClicked += LlThemeFolder_LinkClicked;
+            // 
+            // txtDangerousExtensions
+            // 
+            txtDangerousExtensions.Location = new Point(34, 47);
+            txtDangerousExtensions.Margin = new Padding(4, 3, 4, 3);
+            txtDangerousExtensions.Name = "txtDangerousExtensions";
+            txtDangerousExtensions.Size = new Size(400, 23);
+            txtDangerousExtensions.TabIndex = 14;
+            toolTip1.SetToolTip(txtDangerousExtensions, "File extension to delete: For example \".exe;.iso;.bat\"");
             // 
             // cmDefaults
             // 
@@ -1420,42 +1468,6 @@ namespace TVRename.Forms
             cbNotificationIcon.Text = "Show &notification area icon";
             cbNotificationIcon.UseVisualStyleBackColor = true;
             cbNotificationIcon.CheckedChanged += EnableDisable;
-            // 
-            // lblTheme
-            // 
-            lblTheme.AutoSize = true;
-            lblTheme.Location = new Point(204, 142);
-            lblTheme.Margin = new Padding(4, 0, 4, 0);
-            lblTheme.Name = "lblTheme";
-            lblTheme.Size = new Size(47, 15);
-            lblTheme.TabIndex = 47;
-            lblTheme.Text = "The&me:";
-            toolTip1.SetToolTip(lblTheme, "Light is the standard look. Other themes come from the .theme.xml files in the Themes folder;\r\ncopy one, change its colours and it appears here. A new theme is used the next time TV Rename starts.");
-            // 
-            // cbTheme
-            // 
-            cbTheme.DropDownStyle = ComboBoxStyle.DropDownList;
-            cbTheme.DropDownWidth = 220;
-            cbTheme.FormattingEnabled = true;
-            cbTheme.Location = new Point(257, 138);
-            cbTheme.Margin = new Padding(4, 3, 4, 3);
-            cbTheme.Name = "cbTheme";
-            cbTheme.Size = new Size(176, 23);
-            cbTheme.TabIndex = 48;
-            toolTip1.SetToolTip(cbTheme, "Light is the standard look. Other themes come from the .theme.xml files in the Themes folder;\r\ncopy one, change its colours and it appears here. A new theme is used the next time TV Rename starts.");
-            // 
-            // llThemeFolder
-            // 
-            llThemeFolder.AutoSize = true;
-            llThemeFolder.Location = new Point(438, 142);
-            llThemeFolder.Margin = new Padding(4, 0, 4, 0);
-            llThemeFolder.Name = "llThemeFolder";
-            llThemeFolder.Size = new Size(40, 15);
-            llThemeFolder.TabIndex = 49;
-            llThemeFolder.TabStop = true;
-            llThemeFolder.Text = "Folder";
-            toolTip1.SetToolTip(llThemeFolder, "Open the folder that holds the theme files");
-            llThemeFolder.LinkClicked += LlThemeFolder_LinkClicked;
             // 
             // pbDisplay
             // 
@@ -2544,6 +2556,17 @@ namespace TVRename.Forms
             tbSearchFolders.Text = "Search Folders";
             tbSearchFolders.UseVisualStyleBackColor = true;
             // 
+            // cbDeferMovesToSystem
+            // 
+            cbDeferMovesToSystem.AutoSize = true;
+            cbDeferMovesToSystem.Location = new Point(173, 92);
+            cbDeferMovesToSystem.Margin = new Padding(4, 3, 4, 3);
+            cbDeferMovesToSystem.Name = "cbDeferMovesToSystem";
+            cbDeferMovesToSystem.Size = new Size(165, 19);
+            cbDeferMovesToSystem.TabIndex = 50;
+            cbDeferMovesToSystem.Text = "Defer file moves to system";
+            cbDeferMovesToSystem.UseVisualStyleBackColor = true;
+            // 
             // chkUseSearchFullPathWhenMatchingShows
             // 
             chkUseSearchFullPathWhenMatchingShows.AutoSize = true;
@@ -3176,6 +3199,7 @@ namespace TVRename.Forms
             // 
             // tbFolderDeleting
             // 
+            tbFolderDeleting.Controls.Add(groupBox30);
             tbFolderDeleting.Controls.Add(cbDeleteMovieFromDisk);
             tbFolderDeleting.Controls.Add(groupBox28);
             tbFolderDeleting.Controls.Add(label69);
@@ -3201,10 +3225,36 @@ namespace TVRename.Forms
             tbFolderDeleting.Text = "Folder Deleting";
             tbFolderDeleting.UseVisualStyleBackColor = true;
             // 
+            // groupBox30
+            // 
+            groupBox30.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            groupBox30.Controls.Add(txtDangerousExtensions);
+            groupBox30.Controls.Add(cbRemoveDanger);
+            groupBox30.Location = new Point(19, 400);
+            groupBox30.Margin = new Padding(4, 3, 4, 3);
+            groupBox30.Name = "groupBox30";
+            groupBox30.Padding = new Padding(4, 3, 4, 3);
+            groupBox30.Size = new Size(449, 88);
+            groupBox30.TabIndex = 43;
+            groupBox30.TabStop = false;
+            groupBox30.Text = "Remove Danger from Search Folders";
+            // 
+            // cbRemoveDanger
+            // 
+            cbRemoveDanger.AutoSize = true;
+            cbRemoveDanger.Location = new Point(8, 22);
+            cbRemoveDanger.Margin = new Padding(4, 3, 4, 3);
+            cbRemoveDanger.Name = "cbRemoveDanger";
+            cbRemoveDanger.Size = new Size(398, 19);
+            cbRemoveDanger.TabIndex = 11;
+            cbRemoveDanger.Text = "Remove dangerous files from search folders: (semicolon separated list)";
+            cbRemoveDanger.UseVisualStyleBackColor = true;
+            cbRemoveDanger.CheckedChanged += EnableDisable;
+            // 
             // cbDeleteMovieFromDisk
             // 
             cbDeleteMovieFromDisk.AutoSize = true;
-            cbDeleteMovieFromDisk.Location = new Point(19, 428);
+            cbDeleteMovieFromDisk.Location = new Point(19, 531);
             cbDeleteMovieFromDisk.Margin = new Padding(4, 3, 4, 3);
             cbDeleteMovieFromDisk.Name = "cbDeleteMovieFromDisk";
             cbDeleteMovieFromDisk.Size = new Size(340, 19);
@@ -3238,6 +3288,7 @@ namespace TVRename.Forms
             cbCleanUpDownloadDirMoviesLength.TabIndex = 13;
             cbCleanUpDownloadDirMoviesLength.Text = "Only include movies longer than";
             cbCleanUpDownloadDirMoviesLength.UseVisualStyleBackColor = true;
+            cbCleanUpDownloadDirMoviesLength.CheckedChanged += EnableDisable;
             // 
             // cbCleanUpDownloadDirMovies
             // 
@@ -3274,7 +3325,7 @@ namespace TVRename.Forms
             // cbDeleteShowFromDisk
             // 
             cbDeleteShowFromDisk.AutoSize = true;
-            cbDeleteShowFromDisk.Location = new Point(19, 402);
+            cbDeleteShowFromDisk.Location = new Point(19, 505);
             cbDeleteShowFromDisk.Margin = new Padding(4, 3, 4, 3);
             cbDeleteShowFromDisk.Name = "cbDeleteShowFromDisk";
             cbDeleteShowFromDisk.Size = new Size(348, 19);
@@ -3338,6 +3389,7 @@ namespace TVRename.Forms
             cbEmptyMaxSize.TabIndex = 7;
             cbEmptyMaxSize.Text = "&Maximum total file size to delete:";
             cbEmptyMaxSize.UseVisualStyleBackColor = true;
+            cbEmptyMaxSize.CheckedChanged += EnableDisable;
             // 
             // cbEmptyIgnoreWords
             // 
@@ -3349,6 +3401,7 @@ namespace TVRename.Forms
             cbEmptyIgnoreWords.TabIndex = 2;
             cbEmptyIgnoreWords.Text = "Ignore any files with these &words in their name: (semicolon separated list)";
             cbEmptyIgnoreWords.UseVisualStyleBackColor = true;
+            cbEmptyIgnoreWords.CheckedChanged += EnableDisable;
             // 
             // cbEmptyIgnoreExtensions
             // 
@@ -3360,6 +3413,7 @@ namespace TVRename.Forms
             cbEmptyIgnoreExtensions.TabIndex = 4;
             cbEmptyIgnoreExtensions.Text = "&Ignore files with these extensions: (semicolon separated list)";
             cbEmptyIgnoreExtensions.UseVisualStyleBackColor = true;
+            cbEmptyIgnoreExtensions.CheckedChanged += EnableDisable;
             // 
             // cbDeleteEmpty
             // 
@@ -6507,17 +6561,6 @@ namespace TVRename.Forms
             optUpdateCheckAlways.UseVisualStyleBackColor = true;
             optUpdateCheckAlways.CheckedChanged += updateCheckOption_CheckedChanged;
             // 
-            // cbDeferMovesToSystem
-            // 
-            cbDeferMovesToSystem.AutoSize = true;
-            cbDeferMovesToSystem.Location = new Point(173, 92);
-            cbDeferMovesToSystem.Margin = new Padding(4, 3, 4, 3);
-            cbDeferMovesToSystem.Name = "cbDeferMovesToSystem";
-            cbDeferMovesToSystem.Size = new Size(165, 19);
-            cbDeferMovesToSystem.TabIndex = 50;
-            cbDeferMovesToSystem.Text = "Defer file moves to system";
-            cbDeferMovesToSystem.UseVisualStyleBackColor = true;
-            // 
             // Preferences
             // 
             AcceptButton = OKButton;
@@ -6594,6 +6637,8 @@ namespace TVRename.Forms
             ((System.ComponentModel.ISupportInitialize)pbMediaCenter).EndInit();
             tbFolderDeleting.ResumeLayout(false);
             tbFolderDeleting.PerformLayout();
+            groupBox30.ResumeLayout(false);
+            groupBox30.PerformLayout();
             groupBox28.ResumeLayout(false);
             groupBox28.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)pbFolderDeleting).EndInit();
@@ -7173,5 +7218,8 @@ namespace TVRename.Forms
         private CheckBox cbIgnoreSpecialsByDefault;
         private TextBox tbPostPenders;
         private CheckBox cbDeferMovesToSystem;
+        private GroupBox groupBox30;
+        private TextBox txtDangerousExtensions;
+        private CheckBox cbRemoveDanger;
     }
 }

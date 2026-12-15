@@ -3622,12 +3622,24 @@ public partial class UI : Form, IDialogParent
 
     internal async Task ForceRefreshAsync(IEnumerable<ShowConfiguration>? sis, bool unattended, CancellationTokenSource cts)
     {
+        var token = cts.Token;
         await mDoc.ForceRefreshShowsAsync(sis, unattended, WindowState == FormWindowState.Minimized, this, cts);
+
+        if (token.IsCancellationRequested)
+        {
+            return;
+        }
+
         await FillMyShowsAsync(true);
         FillMyMovies();
         await FillEpGuideHtmlAsync();
         await FillMovieGuideHtmlAsync();
-        await RefreshWTWAsync(false, unattended, cts.Token);
+
+        if (token.IsCancellationRequested)
+        {
+            return;
+        }
+        await RefreshWTWAsync(false, unattended, token);
     }
 
     private async Task ForceRefreshAndRescanShowsAsync(IEnumerable<Item>? sis, bool unattended, CancellationTokenSource cts)

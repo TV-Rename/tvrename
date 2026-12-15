@@ -909,6 +909,8 @@ public class TVDoc : IDisposable, IAsyncDisposable
 
             await new CheckShows(this, settings).CheckAsync(scanProgressDlg is null ? noProgress : scanProgressDlg.MediaLibProg);
 
+            await new RemoveDangerFromDownloadDirectory(this, settings).CheckAsync(scanProgressDlg is null ? noProgress : scanProgressDlg.DownloadFolderProg);
+
             if (settings.Type != TVSettings.ScanType.FastSingleShow && settings.Type != TVSettings.ScanType.Incremental)
             {
                 await new UnArchiveDownloadDirectory(this, settings).CheckAsync(scanProgressDlg is null ? noProgress : scanProgressDlg.DownloadFolderProg);
