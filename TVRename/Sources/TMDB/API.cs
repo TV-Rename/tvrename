@@ -46,7 +46,7 @@ internal static class API
     public static async Task<bool> HasShowChangedSinceAsync(this TMDbClient client, int id, DateTime since, CancellationToken cts)
         => await HasChangedSinceAsync((start, end, ct) => client.GetTvShowChangesAsync(id, start, end, ct), since, cts).ConfigureAwait(false);
 
-    private static async Task<bool> HasChangedSinceAsync(Func<DateTime?, DateTime?, CancellationToken, Task<IList<Change>>> changeMethodAsync, DateTime since, CancellationToken cts)
+    private static async Task<bool> HasChangedSinceAsync(Func<DateTime?, DateTime?, CancellationToken, Task<IList<Change>?>> changeMethodAsync, DateTime since, CancellationToken cts)
     {
         //TMDB only allows up to 14 days per query
         //TMDB filters by whole days, so also compare the time of each change (with an hour of leeway) to avoid refreshing for changes we already have
