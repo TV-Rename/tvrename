@@ -697,7 +697,7 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
         {
             Imdb = downloadedSeries.ExternalIds?.ImdbId,
             TmdbCode = downloadedSeries.Id,
-            TvdbCode = downloadedSeries.ExternalIds?.TvdbId.ToInt() ?? ss.TvdbId,
+            TvdbCode = downloadedSeries.ExternalIds?.TvdbId ?? ss.TvdbId,
             TvMazeCode = null,
             Name = downloadedSeries.Name ?? "No name provided",
             Runtime = DecodeAverage(downloadedSeries.EpisodeRunTime),
@@ -714,7 +714,7 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
             TagLine = downloadedSeries.Tagline,
             TwitterId = downloadedSeries.ExternalIds?.TwitterId,
             InstagramId = downloadedSeries.ExternalIds?.InstagramId,
-            FacebookId = downloadedSeries.ExternalIds?.InstagramId,
+            FacebookId = downloadedSeries.ExternalIds?.FacebookId,
             FanartUrl = OriginalImageUrl(downloadedSeries.BackdropPath),
             ContentRating =
                 GetCertification(downloadedSeries, ss.TargetLocale.RegionToUse(TVDoc.ProviderType.TMDB).Abbreviation) ??
