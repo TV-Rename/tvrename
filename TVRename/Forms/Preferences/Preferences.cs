@@ -9,6 +9,7 @@
 using DaveChambers.FolderBrowserDialogEx;
 using Humanizer;
 using System.Globalization;
+using System.Windows.Interop;
 using TimeZoneConverter;
 using ColumnHeader = SourceGrid.Cells.ColumnHeader;
 using Control = System.Windows.Forms.Control;
@@ -121,6 +122,23 @@ public partial class Preferences : Form
         catch (FailedValidationException)
         {
             return;
+        }
+
+        if (chkUnArchiveFilesInDownloadDirectory.Checked && cbRemoveDanger.Checked && txtDangerousExtensions.Text.FromScsv().Any(s => s.IsArchiveExtension()))
+        {
+            var extensions = txtDangerousExtensions.Text.FromScsv().Where(s => s.IsArchiveExtension());
+            var confirmResult = ThemeableMessageBox.Show(
+                    $"The follow file types will be deleted prior to unarchiving: {extensions.ToCsv()}. Is this OK?",
+                    "Preferences", MessageBoxButtons.YesNo, MessageBoxIcon.Error
+                    );
+
+            if (confirmResult == DialogResult.No)
+            {
+
+                tcTabs.SelectedTab = tbFolderDeleting;
+                txtDangerousExtensions.Focus();
+                return;
+            }
         }
 
         string previousTheme = TVSettings.Instance.ThemeString;

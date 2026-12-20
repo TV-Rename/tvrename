@@ -305,7 +305,19 @@ public static class FileHelper
     public static bool IsThumb(this FileInfo file) =>
         file.FileNameNoExt().EndsWith("-thumb", StringComparison.OrdinalIgnoreCase);
 
-    public static bool IsArchiveFile(this FileInfo file) => file.IsFileOfType(".zip;.rar;.tar;.tar.gz;.gz;.7z");
+    static string ARCHIVE_FILES => ".zip;.rar;.tar;.tar.gz;.gz;.7z";
+    public static bool IsArchiveFile(this FileInfo file) => file.IsFileOfType(ARCHIVE_FILES);
+
+    public static bool IsArchiveExtension(this string extensionToTest)
+    {
+        return ARCHIVE_FILES.FromScsv()
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Select(RemoveDotFrom)
+            .Any(s => extensionToTest.EndsWith(s, StringComparison.InvariantCultureIgnoreCase));
+    }
+
+    private static string RemoveDotFrom(string s) => s.StartsWith('.') ? s[1..] : s;
+
     public static bool IsImageFile(this FileInfo file) => file.IsFileOfType(".jpg;.jpeg;.gif;.tbn");
     private static bool IsFileOfType(this FileInfo file, string extensions)
     {
