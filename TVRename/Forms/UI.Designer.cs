@@ -2076,7 +2076,7 @@ namespace TVRename.Forms
             olvWTWLength.GroupWithItemCountSingularFormat = "{0} (1 Item)";
             olvWTWLength.MinimumWidth = 10;
             olvWTWLength.Text = "How Long";
-            olvWTWLength.Width = 80;
+            olvWTWLength.Width = 125;
             // 
             // olvWTWNetwork
             // 
