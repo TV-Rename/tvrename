@@ -9,7 +9,6 @@
 using DaveChambers.FolderBrowserDialogEx;
 using Humanizer;
 using System.Globalization;
-using System.Windows.Interop;
 using TimeZoneConverter;
 using ColumnHeader = SourceGrid.Cells.ColumnHeader;
 using Control = System.Windows.Forms.Control;
