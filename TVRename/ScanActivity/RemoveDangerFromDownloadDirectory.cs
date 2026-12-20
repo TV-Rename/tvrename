@@ -10,7 +10,7 @@ namespace TVRename;
 
 internal class RemoveDangerFromDownloadDirectory(TVDoc doc, TVDoc.ScanSettings settings) : ScanActivity(doc, settings)
 {
-    public override bool Active() => TVSettings.Instance.RemoveDangerousExtensions; // TODO TVSettings.Instance.RemoveDangerFromDownloadDirectory
+    public override bool Active() => TVSettings.Instance.RemoveDangerousExtensions;
 
     protected override string CheckName() => "Remove danger from download directory";
 
@@ -39,8 +39,18 @@ internal class RemoveDangerFromDownloadDirectory(TVDoc doc, TVDoc.ScanSettings s
     {
         try
         {
-            var allFiles = await FileHelper.GetFilesAsync(dirPath, "*", System.IO.SearchOption.AllDirectories);
-            var files = allFiles?.Where(f => f.Exists) ?? [];
+            var options = new System.IO.EnumerationOptions
+            {
+                RecurseSubdirectories = true,
+                IgnoreInaccessible = true,
+                AttributesToSkip = System.IO.FileAttributes.ReparsePoint // optional: avoid symlink/junction loops
+            };
+
+            var allFiles = System.IO.Directory.EnumerateFiles(dirPath, "*", options)
+                .Select(f => new FileInfo(f))
+                .Where(f => f.Exists);
+
+            var files = allFiles ?? [];
 
             foreach (FileInfo fi in files)
             {
@@ -51,7 +61,22 @@ internal class RemoveDangerFromDownloadDirectory(TVDoc doc, TVDoc.ScanSettings s
 
                 if (ProblematicFile(fi))
                 {
-                    FileHelper.DeleteFile(fi,true);
+                    try
+                    {
+                        FileHelper.DeleteFile(fi, true);
+                    }
+                    catch (UnauthorizedAccessException ex)
+                    {
+                        LOGGER.Warn(ex, $"Could not access file {fi.FullName}");
+                    }
+                    catch (System.IO.DirectoryNotFoundException ex)
+                    {
+                        LOGGER.Warn(ex, $"Could not access file {fi.FullName}");
+                    }
+                    catch (System.IO.IOException ex)
+                    {
+                        LOGGER.Warn(ex, $"Could not access file {fi.FullName}");
+                    }
                 }
             }
         }
