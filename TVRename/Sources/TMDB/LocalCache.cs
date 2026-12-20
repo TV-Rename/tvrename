@@ -237,47 +237,67 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
 
             latestUpdateTime.RegisterServerUpdate(TimeHelpers.UnixUtcNow());
 
-            IEnumerable<TMDbLib.Objects.Changes.ChangesListItem> task = await Client.GetChangesMoviesAsync(latestUpdateTime, cts);
-            List<int> movieUpdates = [.. task.Select(item => item.Id).Distinct()];
+            DateTime updatesSince = latestUpdateTime.LastSuccessfulServerUpdateDateTime();
 
-            SayNoPct($"Processing {movieUpdates.Count} movie updates from TMDB. From between {latestUpdateTime.LastSuccessfulServerUpdateDateTime()} and {latestUpdateTime.ProposedServerUpdateDateTime()}");
-
-            foreach (int id in movieUpdates)
+            ChangesResult movieChanges = await Client.GetChangesMoviesAsync(latestUpdateTime, cts);
+            if (movieChanges.Truncated)
             {
-                if (cts.IsCancellationRequested) { return false; }
+                //TMDB has too many changes to list, so ask about each movie we hold
+                await MarkChangedAsync(Movies.Values.Where(info => info.TmdbId.HasValue && !info.IsSearchResultOnly && !info.Dirty).ToList(), "Movie",
+                    (id, ct) => Client.HasMovieChangedSinceAsync(id, updatesSince, ct), cts);
+            }
+            else
+            {
+                List<int> movieUpdates = [.. movieChanges.Items.Select(item => item.Id).Distinct()];
 
-                if (HasMovie(id))
+                SayNoPct($"Processing {movieUpdates.Count} movie updates from TMDB. From between {latestUpdateTime.LastSuccessfulServerUpdateDateTime()} and {latestUpdateTime.ProposedServerUpdateDateTime()}");
+
+                foreach (int id in movieUpdates)
                 {
-                    CachedMovieInfo? x = GetMovie(id);
-                    if (x is not null)
-                    {
-                        LOGGER.Info(
-                            $"Identified that Movie with TMDB Id {id} {x.Name} should be updated.");
+                    if (cts.IsCancellationRequested) { return false; }
 
-                        x.Dirty = true;
+                    if (HasMovie(id))
+                    {
+                        CachedMovieInfo? x = GetMovie(id);
+                        if (x is not null)
+                        {
+                            LOGGER.Info(
+                                $"Identified that Movie with TMDB Id {id} {x.Name} should be updated.");
+
+                            x.Dirty = true;
+                        }
                     }
                 }
             }
+            if (cts.IsCancellationRequested) { return false; }
 
             SayNoPct($"Identified {Movies.Values.Count(info => (info.Dirty || info.Placeholder) && !info.IsSearchResultOnly)} TMDB Movies need updating");
 
-            IEnumerable<TMDbLib.Objects.Changes.ChangesListItem> taskShows = await Client.GetChangesShowsAsync(latestUpdateTime, cts);
-            List<int> showUpdates = [.. taskShows.Select(item => item.Id).Distinct()];
-
-            SayNoPct(
-                $"Processing {showUpdates.Count} show updates from TMDB. From between {latestUpdateTime.LastSuccessfulServerUpdateDateTime()} and {latestUpdateTime.ProposedServerUpdateDateTime()}");
-
-            foreach (int id in showUpdates)
+            ChangesResult showChanges = await Client.GetChangesShowsAsync(latestUpdateTime, cts);
+            if (showChanges.Truncated)
             {
-                if (cts.IsCancellationRequested) { return false; }
+                await MarkChangedAsync(Series.Values.Where(info => info.TmdbId.HasValue && !info.IsSearchResultOnly && !info.Dirty).ToList(), "Show",
+                    (id, ct) => Client.HasShowChangedSinceAsync(id, updatesSince, ct), cts);
+            }
+            else
+            {
+                List<int> showUpdates = [.. showChanges.Items.Select(item => item.Id).Distinct()];
 
-                if (HasSeries(id))
+                SayNoPct(
+                    $"Processing {showUpdates.Count} show updates from TMDB. From between {latestUpdateTime.LastSuccessfulServerUpdateDateTime()} and {latestUpdateTime.ProposedServerUpdateDateTime()}");
+
+                foreach (int id in showUpdates)
                 {
-                    CachedSeriesInfo? x = GetSeries(id);
-                    if (x is not null)
+                    if (cts.IsCancellationRequested) { return false; }
+
+                    if (HasSeries(id))
                     {
-                        LOGGER.Info($"Identified that Show with TMDB Id {id} {x.Name} should be updated.");
-                        x.Dirty = true;
+                        CachedSeriesInfo? x = GetSeries(id);
+                        if (x is not null)
+                        {
+                            LOGGER.Info($"Identified that Show with TMDB Id {id} {x.Name} should be updated.");
+                            x.Dirty = true;
+                        }
                     }
                 }
             }
@@ -320,6 +340,54 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
         {
             SayNothing();
         }
+    }
+
+    /// <summary>
+    /// Asks TMDB about each item individually (used when the list of all changes is too big to read) and marks those that have changed as dirty.
+    /// If TMDB cannot answer for an item, it is marked dirty to be safe.
+    /// </summary>
+    private async Task MarkChangedAsync<T>(IReadOnlyCollection<T> items, string kind, Func<int, CancellationToken, Task<bool>> hasChangedAsync, CancellationToken cts)
+        where T : CachedMediaInfo
+    {
+        SayNoPct($"Checking {items.Count} TMDB {kind}s individually for updates");
+        using SemaphoreSlim throttle = new(5);
+        int done = 0;
+
+        await Task.WhenAll(items.Select(async item =>
+        {
+            await throttle.WaitAsync(cts).ConfigureAwait(false);
+            try
+            {
+                if (cts.IsCancellationRequested) { return; }
+
+                bool changed;
+                try
+                {
+                    changed = await hasChangedAsync(item.TmdbId!.Value, cts).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    LOGGER.Warn(ex, $"Could not check {kind} with TMDB Id {item.TmdbId} {item.Name} for changes, so it will be updated.");
+                    changed = true;
+                }
+
+                if (changed)
+                {
+                    LOGGER.Info($"Identified that {kind} with TMDB Id {item.TmdbId} {item.Name} should be updated.");
+                    item.Dirty = true;
+                }
+
+                int count = Interlocked.Increment(ref done);
+                if (count % 50 == 0)
+                {
+                    SayNoPct($"Checked {count}/{items.Count} TMDB {kind}s for updates");
+                }
+            }
+            finally
+            {
+                throttle.Release();
+            }
+        }));
     }
 
     public void UpdatesDoneOk()

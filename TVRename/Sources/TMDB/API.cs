@@ -21,15 +21,53 @@ internal static class API
 {
     //As a safety measure we check that no more than 26 fortnights are made
     private const int MAX_NUMBER_OF_CALLS = 26;
+
+    //TMDB refuses to return any page beyond 1000 (HTTP 400), so a list of changes with that many pages cannot be read in full
+    private const int MAX_PAGES = 1000;
     private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
 
-    public static async Task<IEnumerable<ChangesListItem>> GetChangesMoviesAsync(this TMDbClient client, UpdateTimeTracker latestUpdateTime, CancellationToken cts)
-        => await GetChangesAsync(client.GetMoviesChangesAsync, latestUpdateTime, cts);
+    /// <summary>
+    /// The changes returned by TMDB. If Truncated is true then TMDB has too many changes to list (more than <see cref="MAX_PAGES"/> pages),
+    /// Items is empty and callers must check each item they hold individually.
+    /// </summary>
+    public sealed record ChangesResult(IReadOnlyList<ChangesListItem> Items, bool Truncated);
 
-    public static async Task<IEnumerable<ChangesListItem>> GetChangesShowsAsync(this TMDbClient client, UpdateTimeTracker latestUpdateTime, CancellationToken cts)
+    public static async Task<ChangesResult> GetChangesMoviesAsync(this TMDbClient client, UpdateTimeTracker latestUpdateTime, CancellationToken cts)
+        => await GetChangesAsync(client.GetMoviesChangesAsync, latestUpdateTime, cts).ConfigureAwait(false);
+
+    public static async Task<ChangesResult> GetChangesShowsAsync(this TMDbClient client, UpdateTimeTracker latestUpdateTime, CancellationToken cts)
         => await GetChangesAsync(client.GetTvChangesAsync, latestUpdateTime, cts).ConfigureAwait(false);
 
-    private static async Task<IEnumerable<ChangesListItem>> GetChangesAsync(Func<int, DateTime?, DateTime?, CancellationToken, Task<SearchContainer<ChangesListItem>?>> changeMethodAsync, UpdateTimeTracker latestUpdateTime, CancellationToken cts)
+    /// <summary>Has the movie changed on TMDB since the given time? Throws if TMDB cannot be asked.</summary>
+    public static async Task<bool> HasMovieChangedSinceAsync(this TMDbClient client, int id, DateTime since, CancellationToken cts)
+        => await HasChangedSinceAsync((start, end, ct) => client.GetMovieChangesAsync(id, start, end, ct), since, cts).ConfigureAwait(false);
+
+    /// <summary>Has the show changed on TMDB since the given time? Throws if TMDB cannot be asked.</summary>
+    public static async Task<bool> HasShowChangedSinceAsync(this TMDbClient client, int id, DateTime since, CancellationToken cts)
+        => await HasChangedSinceAsync((start, end, ct) => client.GetTvShowChangesAsync(id, start, end, ct), since, cts).ConfigureAwait(false);
+
+    private static async Task<bool> HasChangedSinceAsync(Func<DateTime?, DateTime?, CancellationToken, Task<IList<Change>>> changeMethodAsync, DateTime since, CancellationToken cts)
+    {
+        //TMDB only allows up to 14 days per query
+        //TMDB filters by whole days, so also compare the time of each change (with an hour of leeway) to avoid refreshing for changes we already have
+        DateTime sinceUtc = since.ToUniversalTime().AddHours(-1);
+        DateTime now = TimeHelpers.LocalNow();
+        for (DateTime start = since; start <= now; start = start.AddDays(14))
+        {
+            cts.ThrowIfCancellationRequested();
+            IList<Change>? changes = await changeMethodAsync(start, start.AddDays(14), cts).ConfigureAwait(false);
+            if (changes?.Any(c => c.Items is null || c.Items.Count == 0 || c.Items.Any(i => AsUtc(i.Time) >= sinceUtc)) == true)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static DateTime AsUtc(DateTime time) => time.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(time, DateTimeKind.Utc) : time.ToUniversalTime();
+
+    private static async Task<ChangesResult> GetChangesAsync(Func<int, DateTime?, DateTime?, CancellationToken, Task<SearchContainer<ChangesListItem>?>> changeMethodAsync, UpdateTimeTracker latestUpdateTime, CancellationToken cts)
     {
         //We need to ask for updates in blocks of 14 days
         //We'll keep asking until we get to a date within 14 days of today
@@ -61,6 +99,13 @@ internal static class API
                     updatesResponses.AddRange(response.Results);
 
                     maxPage = response.TotalPages;
+
+                    if (maxPage > MAX_PAGES)
+                    {
+                        Logger.Warn($"TMDB has {response.TotalResults} changes ({maxPage} pages) since {time.ToLocalTime()}, which is more than the {MAX_PAGES} pages it will return. Will check each item individually instead.");
+                        return new ChangesResult([], true);
+                    }
+
                     Logger.Info($"Obtained {response.Results.Count} responses from TMDB lastupdated query #{numberOfCallsMade} {time.ToLocalTime()} [Page {response.Page}] ({currentPage}/{maxPage})");
                 }
 
@@ -69,7 +114,7 @@ internal static class API
                     throw new TooManyCallsException();
                 }
             }
-            return updatesResponses;
+            return new ChangesResult(updatesResponses, false);
         }
         catch (AggregateException aex) when (aex.InnerException is HttpRequestException ex)
         {
