@@ -207,7 +207,7 @@ public partial class DuplicateMovieFinder : Form
         try
         {
             using ChooseFile question = new(file1, file2);
-            await question.Setup();
+            await Task.Run(question.Setup).ConfigureAwait(false);
 
             owner.ShowChildDialog(question);
             ChooseFile.ChooseFileDialogResult result = question.Answer;

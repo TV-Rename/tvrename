@@ -17,7 +17,7 @@ public static class ScanHelper
         try
         {
             using ChooseFile question = new(existingFile, newFile);
-            await question.Setup();
+            await Task.Run(question.Setup).ConfigureAwait(false);
 
             owner.ShowChildDialog(question);
             ChooseFile.ChooseFileDialogResult result = question.Answer;
@@ -56,7 +56,7 @@ public static class ScanHelper
         try
         {
             using ChooseFile question = new(existingFile, newFile);
-            await question.Setup();
+            await Task.Run(question.Setup).ConfigureAwait(false);
 
             owner.ShowChildDialog(question);
             ChooseFile.ChooseFileDialogResult result = question.Answer;

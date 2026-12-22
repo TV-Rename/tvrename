@@ -140,20 +140,26 @@ public static class FileHelper
 
     public static async Task<int?> GetFrameWidthAsync(this FileInfo movieFile)
     {
-        var analyzer = MediaInfoAnalyzer.CreateDefault();
-        var result = await analyzer.AnalyzeAsync(movieFile.FullName);
+        var result = await analyzer.AnalyzeAsync(movieFile.FullName).WaitAsync(TimeSpan.FromSeconds(10));
 
-        return result.Success ? result.BestVideoStream?.Width : (int?)null;
+        return result.Success ? result.BestVideoStream?.Width : null;
     }
+
+    static IMediaInfoAnalyzer analyzer = MediaInfoAnalyzerBuilder
+            .Create()
+            .WithValidation()
+            .WithCaching()
+            .WithTimeout(TimeSpan.FromSeconds(10))
+            .WithConcurrencyLimit(3)
+            .Build();
 
     public static async Task<(int? height,int? width,TimeSpan? legth)> GetMovieDetailsAsync(this FileInfo movieFile)
     {
-        var analyzer = MediaInfoAnalyzer.CreateDefault();
-        var result = await analyzer.AnalyzeAsync(movieFile.FullName);
+        var result = await analyzer.AnalyzeAsync(movieFile.FullName).WaitAsync(TimeSpan.FromSeconds(10));
 
         return result.Success
             ? (result.BestVideoStream?.Height,  result.BestVideoStream?.Width, result.General.Duration)
-            : ((int?)null, (int?)null, (TimeSpan?)null);
+            : (null, null, null);
     }
 
 
@@ -245,9 +251,8 @@ public static class FileHelper
 
     public static async Task<int?> GetFrameHeightAsync(this FileInfo movieFile)
     {
-        var analyzer = MediaInfoAnalyzer.CreateDefault();
-        var result = await analyzer.AnalyzeAsync(movieFile.FullName);
-        return result.Success ? result.BestVideoStream?.Height : (int?)null;
+        var result = await analyzer.AnalyzeAsync(movieFile.FullName).WaitAsync(TimeSpan.FromSeconds(10));
+        return result.Success ? result.BestVideoStream?.Height : null;
     }
 
     public static (string codeType, int code)? ExtractIdsFrom(string name)
@@ -386,9 +391,8 @@ public static class FileHelper
 
     public static async Task<TimeSpan?> GetFilmLengthAsync(this FileInfo movieFile)
     {
-        var analyzer = MediaInfoAnalyzer.CreateDefault();
-        var result = await analyzer.AnalyzeAsync(movieFile.FullName);
-        return result.Success ? result.General.Duration : (TimeSpan?)null;
+        var result = await analyzer.AnalyzeAsync(movieFile.FullName).WaitAsync(TimeSpan.FromSeconds(10));
+        return result.Success ? result.General.Duration : null;
     }
 
     public static bool FileExistsCaseSensitive(string filename)
