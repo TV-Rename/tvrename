@@ -62,6 +62,11 @@ internal static class API
 
                     maxPage = response.TotalPages;
                     Logger.Info($"Obtained {response.Results.Count} responses from TMDB lastupdated query #{numberOfCallsMade} {time.ToLocalTime()} [Page {response.Page}] ({currentPage}/{maxPage})");
+
+                    if (maxPage > 999)
+                    {
+                        throw new TooManyCallsException();
+                    }
                 }
 
                 if (numberOfCallsMade++ > MAX_NUMBER_OF_CALLS)
