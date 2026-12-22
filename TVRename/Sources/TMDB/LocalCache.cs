@@ -350,7 +350,7 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
         where T : CachedMediaInfo
     {
         SayNoPct($"Checking {items.Count} TMDB {kind}s individually for updates");
-        using SemaphoreSlim throttle = new(5);
+        using SemaphoreSlim throttle = new(TVSettings.Instance.ParallelDownloads);
         int done = 0;
 
         await Task.WhenAll(items.Select(async item =>
