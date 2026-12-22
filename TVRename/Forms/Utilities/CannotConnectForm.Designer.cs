@@ -82,7 +82,7 @@ namespace TVRename.Forms.Utilities
             this.bnTVDB.Name = "bnTVDB";
             this.bnTVDB.Size = new System.Drawing.Size(75, 23);
             this.bnTVDB.TabIndex = 3;
-            this.bnTVDB.Text = "TVDB.com";
+            this.bnTVDB.Text = "Source";
             this.bnTVDB.UseVisualStyleBackColor = true;
             this.bnTVDB.Click += new System.EventHandler(this.bnTVDB_Click);
             // 

@@ -19,6 +19,7 @@ public partial class CannotConnectForm : Form
         this.UpdateColorControls();
         label1.Text = message;
         Text = header;
+        bnTVDB.Text = provider.PrettyPrint();
     }
 
     private void bnTVDB_Click(object sender, EventArgs e)
