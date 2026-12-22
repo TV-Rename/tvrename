@@ -1483,7 +1483,7 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
         }
         catch (OperationCanceledException ex)
         {
-            LOGGER.Error(ex);
+            LOGGER.Warn(ex);
         }
         catch (AggregateException ex)
         {
@@ -1521,7 +1521,7 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
         }
         catch (OperationCanceledException ex)
         {
-            LOGGER.Error(ex);
+            LOGGER.Warn(ex);
         }
         catch (AggregateException ex)
         {
