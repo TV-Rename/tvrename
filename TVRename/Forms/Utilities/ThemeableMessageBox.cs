@@ -40,7 +40,7 @@ public class ThemeableMessageBox : Form
         Panel bottomPanel = new()
         {
             Dock = DockStyle.Bottom,
-            Height = 52,
+            Height = LogicalToDeviceUnits(52),
             Padding = new Padding(10)
         };
 
@@ -144,7 +144,7 @@ public class ThemeableMessageBox : Form
             Text = text,
             DialogResult = result,
             Width = Math.Max(80, TextRenderer.MeasureText(text, Font).Width + 24),
-            Height = 28,
+            Height = LogicalToDeviceUnits(28),
             Margin = new Padding(6, 2, 0, 0),
             FlatStyle = FlatStyle.Flat,
             Cursor = Cursors.Hand,

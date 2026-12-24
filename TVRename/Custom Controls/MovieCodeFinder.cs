@@ -13,12 +13,12 @@ public class MovieCodeFinder : CodeFinder
     public MovieCodeFinder(string? initialHint, TVDoc.ProviderType source, ICodeWindow parent) : base(initialHint, MediaConfiguration.MediaType.movie, source, parent)
     {
         lvMatches.Columns.Clear();
-        lvMatches.Columns.Add(new ColumnHeader { Text = "Code", Width = 44 });
-        lvMatches.Columns.Add(new ColumnHeader { Text = "Movie Name", Width = 184 });
-        lvMatches.Columns.Add(new ColumnHeader { Text = "Year", Width = 39 });
-        lvMatches.Columns.Add(new ColumnHeader { Text = "Rating", Width = 45 });
-        lvMatches.Columns.Add(new ColumnHeader { Text = "Language", Width = 40 });
-        lvMatches.Columns.Add(new ColumnHeader { Text = "Pop.", Width = 40 });
+        lvMatches.Columns.Add(new ColumnHeader { Text = "Code", Width = LogicalToDeviceUnits(60) });
+        lvMatches.Columns.Add(new ColumnHeader { Text = "Movie Name", Width = LogicalToDeviceUnits(184) });
+        lvMatches.Columns.Add(new ColumnHeader { Text = "Year", Width = LogicalToDeviceUnits(39) });
+        lvMatches.Columns.Add(new ColumnHeader { Text = "Rating", Width = LogicalToDeviceUnits(45) });
+        lvMatches.Columns.Add(new ColumnHeader { Text = "Language", Width = LogicalToDeviceUnits(60) });
+        lvMatches.Columns.Add(new ColumnHeader { Text = "Pop.", Width = LogicalToDeviceUnits(40) });
     }
     public CachedMovieInfo? MovieInitialFound { get; private set; }
     public int? MovieInitialFoundCode => MovieInitialFound?.IdCode(Source);

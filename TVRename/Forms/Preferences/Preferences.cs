@@ -42,6 +42,8 @@ public partial class Preferences : Form
     {
         sampleProcessedSeason = s;
         InitializeComponent();
+        tcTabs.ItemSize = LogicalToDeviceUnits(tcTabs.ItemSize);
+
         this.UpdateColorControls();
 
         FillLanguageList();

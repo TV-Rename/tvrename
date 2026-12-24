@@ -13,12 +13,12 @@ public class TvCodeFinder : CodeFinder
     public TvCodeFinder(string? initialHint, TVDoc.ProviderType source, ICodeWindow parent) : base(initialHint, MediaConfiguration.MediaType.tv, source, parent)
     {
         lvMatches.Columns.Clear();
-        lvMatches.Columns.Add(new ColumnHeader { Text = "Code", Width = 44 });
-        lvMatches.Columns.Add(new ColumnHeader { Text = "Show Name", Width = 188 });
-        lvMatches.Columns.Add(new ColumnHeader { Text = "Year", Width = 39 });
-        lvMatches.Columns.Add(new ColumnHeader { Text = "Network", Width = 52 });
-        lvMatches.Columns.Add(new ColumnHeader { Text = "Status", Width = 58 });
-        lvMatches.Columns.Add(new ColumnHeader { Text = "Pop.", Width = 40 });
+        lvMatches.Columns.Add(new ColumnHeader { Text = "Code", Width = LogicalToDeviceUnits(60) });
+        lvMatches.Columns.Add(new ColumnHeader { Text = "Show Name", Width = LogicalToDeviceUnits(188) });
+        lvMatches.Columns.Add(new ColumnHeader { Text = "Year", Width = LogicalToDeviceUnits(39) });
+        lvMatches.Columns.Add(new ColumnHeader { Text = "Network", Width = LogicalToDeviceUnits(52) });
+        lvMatches.Columns.Add(new ColumnHeader { Text = "Status", Width = LogicalToDeviceUnits(58) });
+        lvMatches.Columns.Add(new ColumnHeader { Text = "Pop.", Width = LogicalToDeviceUnits(40) });
     }
     public CachedSeriesInfo? TvShowInitialFound { get; private set; }
     public int? TvShowInitialFoundCode => TvShowInitialFound?.IdCode(Source);
