@@ -140,12 +140,19 @@ public static class FileHelper
 
     public static async Task<int?> GetFrameWidthAsync(this FileInfo movieFile)
     {
-        var result = await analyzer.AnalyzeAsync(movieFile.FullName).WaitAsync(TimeSpan.FromSeconds(10));
-
-        return result.Success ? result.BestVideoStream?.Width : null;
+        try
+        {
+            var result = await analyzer.AnalyzeAsync(movieFile.FullName).WaitAsync(TimeSpan.FromSeconds(10));
+            return result.Success ? result.BestVideoStream?.Width : null;
+        }
+        catch (Exception e)
+        {
+            Logger.Warn(e, $"Could not get frame width for {movieFile.FullName}");
+            return null;
+        }
     }
 
-    static IMediaInfoAnalyzer analyzer = MediaInfoAnalyzerBuilder
+    static readonly IMediaInfoAnalyzer analyzer = MediaInfoAnalyzerBuilder
             .Create()
             .WithValidation()
             .WithCaching()
@@ -153,15 +160,22 @@ public static class FileHelper
             .WithConcurrencyLimit(3)
             .Build();
 
-    public static async Task<(int? height,int? width,TimeSpan? legth)> GetMovieDetailsAsync(this FileInfo movieFile)
+    public static async Task<(int? height, int? width, TimeSpan? legth)> GetMovieDetailsAsync(this FileInfo movieFile)
     {
-        var result = await analyzer.AnalyzeAsync(movieFile.FullName).WaitAsync(TimeSpan.FromSeconds(10));
+        try
+        {
+            var result = await analyzer.AnalyzeAsync(movieFile.FullName).WaitAsync(TimeSpan.FromSeconds(10));
 
-        return result.Success
-            ? (result.BestVideoStream?.Height,  result.BestVideoStream?.Width, result.General.Duration)
-            : (null, null, null);
+            return result.Success
+                ? (result.BestVideoStream?.Height, result.BestVideoStream?.Width, result.General.Duration)
+                : (null, null, null);
+        }
+        catch (Exception e)
+        {
+            Logger.Warn(e, $"Could not get movie details for {movieFile.FullName}");
+            return (null, null, null);
+        }
     }
-
 
     public enum VideoComparison
     {
@@ -251,8 +265,16 @@ public static class FileHelper
 
     public static async Task<int?> GetFrameHeightAsync(this FileInfo movieFile)
     {
-        var result = await analyzer.AnalyzeAsync(movieFile.FullName).WaitAsync(TimeSpan.FromSeconds(10));
-        return result.Success ? result.BestVideoStream?.Height : null;
+        try
+        {
+            var result = await analyzer.AnalyzeAsync(movieFile.FullName).WaitAsync(TimeSpan.FromSeconds(10));
+            return result.Success ? result.BestVideoStream?.Height : null;
+        }
+        catch (Exception e)
+        {
+            Logger.Warn(e, $"Could not get frame height for {movieFile.FullName}");
+            return null;
+        }
     }
 
     public static (string codeType, int code)? ExtractIdsFrom(string name)
@@ -391,8 +413,16 @@ public static class FileHelper
 
     public static async Task<TimeSpan?> GetFilmLengthAsync(this FileInfo movieFile)
     {
-        var result = await analyzer.AnalyzeAsync(movieFile.FullName).WaitAsync(TimeSpan.FromSeconds(10));
-        return result.Success ? result.General.Duration : null;
+        try
+        {
+            var result = await analyzer.AnalyzeAsync(movieFile.FullName).WaitAsync(TimeSpan.FromSeconds(10));
+            return result.Success ? result.General.Duration : null;
+        }
+        catch (Exception e)
+        {
+            Logger.Warn(e, $"Could not get film length for {movieFile.FullName}");
+            return null;
+        }
     }
 
     public static bool FileExistsCaseSensitive(string filename)
