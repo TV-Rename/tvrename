@@ -52,7 +52,7 @@
     <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
     <PackageReference Include="MediaInfo.Wrapper.Core" Version="26.10.0" />
     <PackageReference Include="Microsoft.NETCore.Platforms" Version="7.0.4" />
-    <PackageReference Include="Microsoft.Windows.Compatibility" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Windows.Compatibility" Version="10.0.13" />
     <PackageReference Include="MscVersion" Version="1.0.0.9" />
     <PackageReference Include="NETStandard.Library" Version="2.0.3" />
     <PackageReference Include="NLog.OutputDebugString" Version="6.2.2" />

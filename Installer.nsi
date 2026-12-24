@@ -59,9 +59,6 @@ Section "Install"
 
     WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-    SetOutPath "$INSTDIR\runtimes\win\lib\net8.0"
-    File "TVRename\bin\Release\net10.0-windows\publish\runtimes\win\lib\net8.0\*.dll"
-    
     SetOutPath "$INSTDIR\runtimes\win\lib\net10.0"
     File "TVRename\bin\Release\net10.0-windows\publish\runtimes\win\lib\net10.0\*.dll"
     
