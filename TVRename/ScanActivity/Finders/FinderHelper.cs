@@ -239,12 +239,22 @@ internal static class FinderHelper
 
         foreach (string seasonWord in seasonWords)
         {
-            hint2 = hint2.RemoveAfter(seasonWord);
+            Match m = MatchSeasonNumber(hint2, seasonWord);
+            if (m.Success)
+            {
+                hint2 = hint2.Remove(m.Index);
+            }
         }
 
         hint2 = hint2.Trim();
         return hint2;
     }
+
+    // A season word only counts when a season number follows it ("Season 2", "Series3"),
+    // so that titles such as "Season of the Witch" are left alone
+    private static Match MatchSeasonNumber(string text, string seasonWord) =>
+        Regex.Match(text, $@"(?<![^\W_]){Regex.Escape(seasonWord)}s?[ ._-]*\d{{1,2}}(?!\d)",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     public static List<T> RemoveShortShows<T>(List<T> matchingShows)
         where T : MediaConfiguration
@@ -660,7 +670,7 @@ internal static class FinderHelper
             return MediaConfiguration.MediaType.tv;
         }
 
-        if (seasonWords.Any(word => file.FullName.Contains(word)))
+        if (seasonWords.Any(word => MatchSeasonNumber(file.FullName, word).Success))
         {
             return MediaConfiguration.MediaType.tv;
         }
