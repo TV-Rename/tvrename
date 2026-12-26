@@ -163,13 +163,7 @@ public static class HttpHelper
         return await TaskObtainStringFromUrl(url, newClient);
     }
 
-    private static async Task<string> TaskObtainStringFromUrl(string url, HttpClient client)
-    {
-        //var x = ObtainStringFromUrlFuncAsync(url, client);
-        //var y = await x();
-        return await ObtainStringFromUrlFuncAsync(url, client)();
-    }
-
+    private static async Task<string> TaskObtainStringFromUrl(string url, HttpClient client) => await ObtainStringFromUrlFuncAsync(url, client)();
 
     private static Func<Task<string>> ObtainStringFromUrlFuncAsync(string url, HttpClient client)
     {
