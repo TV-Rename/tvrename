@@ -42,7 +42,8 @@ public partial class Preferences : Form
     {
         sampleProcessedSeason = s;
         InitializeComponent();
-        tcTabs.ItemSize = LogicalToDeviceUnits(tcTabs.ItemSize);
+        //The names still fit at 125%, so only make the tabs wider above that
+        tcTabs.ItemSize = new Size(LogicalToDeviceUnits(tcTabs.ItemSize.Width), Math.Max(tcTabs.ItemSize.Height, LogicalToDeviceUnits(116)));
 
         this.UpdateColorControls();
 

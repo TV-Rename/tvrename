@@ -33,6 +33,11 @@ public partial class AutoAddMedia : Form, ICodeWindow
         tvCodeFinder = new TvCodeFinder("", TVDoc.ProviderType.libraryDefault, this) { Dock = DockStyle.Fill };
         movieCodeFinder = new MovieCodeFinder("", TVDoc.ProviderType.libraryDefault, this) { Dock = DockStyle.Fill };
 
+        //These are added after the window has scaled, so need to scale the columns here
+        SizeF factor = new(DeviceDpi / 96F, 1F);
+        tvCodeFinder.lvMatches.ScaleListViewColumns(factor);
+        movieCodeFinder.lvMatches.ScaleListViewColumns(factor);
+
         tvCodeFinder.SelectionChanged += MTCCF_SelectionChanged;
         movieCodeFinder.SelectionChanged += MTCCF_SelectionChanged;
     }
