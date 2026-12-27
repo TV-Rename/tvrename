@@ -593,7 +593,7 @@ internal static class FinderHelper
 
         await askForMatch.SetHint(refinedHint, token);
 
-        if (askForMatch.SingleTvShowFound ?? false && !(askForMatch.SingleMovieFound ?? false) &&
+        if ((askForMatch.SingleTvShowFound ?? false) && !(askForMatch.SingleMovieFound ?? false) &&
             TVSettings.Instance.AutomateAutoAddWhenOneShowFound)
         {
             // no need to popup dialog
@@ -601,7 +601,7 @@ internal static class FinderHelper
             addedShows.Add(new PossibleMedia(askForMatch.ShowConfiguration, refinedHint));
             doc.Stats().AutoAddedShows++;
         }
-        else if (askForMatch.SingleMovieFound ?? false && !(askForMatch.SingleTvShowFound ?? false) &&
+        else if ((askForMatch.SingleMovieFound ?? false) && !(askForMatch.SingleTvShowFound ?? false) &&
                  TVSettings.Instance.AutomateAutoAddWhenOneMovieFound)
         {
             // no need to popup dialog
