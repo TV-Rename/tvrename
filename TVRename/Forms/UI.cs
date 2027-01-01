@@ -136,20 +136,7 @@ public partial class UI : Form, IDialogParent
         SetupObjectListForWhenToWatch();
         RevertWTWView();
 
-        if (mDoc.Args.Hide || !showUi)
-        {
-            UpdateSplashStatus(splash, "Running Command line parameters", 99);
-            quickTimer.Start();
-            UpdateSplashStatus(splash, "Ready...", 100);
-        }
-        else
-        {
-            if (StartupScanWanted)
-            {
-                UpdateSplashStatus(splash, "Running Auto-scan", 100);
-            }
-            UpdateSplashStatus(splash, "Opening...", 100);
-        }
+        UpdateSplashStatus(splash, "Opening...", 100);
     }
 
     // No startup scan straight after a theme restart

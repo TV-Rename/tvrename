@@ -6,6 +6,10 @@
     "Command Line": {
       "commandName": "Project",
       "commandLineArgs": "/recentscan /ignoremissing /quit"
+    },
+    "CLS #1134": {
+      "commandName": "Project",
+      "commandLineArgs": "/unattended /scan /quit"
     }
   }
 }
