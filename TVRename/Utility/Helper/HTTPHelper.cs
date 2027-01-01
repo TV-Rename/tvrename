@@ -363,7 +363,15 @@ public static class HttpHelper
             await OperationAsync(cancellationToken);
         }
 
-        return JObject.Parse(response ?? string.Empty);
+        try
+        {
+            return JObject.Parse(response ?? string.Empty);
+        }
+        catch (JsonReaderException jrex)
+        {
+            Logger.Error(jrex, $"Could not parse {response}");
+            throw new SourceConnectivityException(jrex);
+        }
     }
 
     public static string GetHttpParameters(Dictionary<string, string?>? parameters)
