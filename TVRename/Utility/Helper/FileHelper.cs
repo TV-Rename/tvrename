@@ -936,11 +936,15 @@ public static class FileHelper
         return from.DirectoryName == to.DirectoryName;
     }
 
-    public static bool SameDrive(FileInfo from, FileInfo to)
+    public static bool SameDrive(FileInfo file1, FileInfo file2)
     {
-        return string.Equals(from.Directory.Root.FullName, to.Directory.Root.FullName,
-                   StringComparison.InvariantCultureIgnoreCase);
+        if (file1 is null || file2 is null)
+            return false;
 
+        string? root1 = Path.GetPathRoot(file1.FullName);
+        string? root2 = Path.GetPathRoot(file2.FullName);
+
+        return root1.HasValue() && string.Equals(root1, root2, StringComparison.OrdinalIgnoreCase);
         // same device ... TODO: UNC paths?
     }
     private static bool SameDrive(string from, string to)
