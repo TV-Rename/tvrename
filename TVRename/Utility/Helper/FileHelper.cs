@@ -895,7 +895,7 @@ public static class FileHelper
             if (SameDrive(From, To))
             {
                 // Copying the temp file into the correct name is very quick, so no progress reporting
-                File.Move(From.FullName, tempName, MoveOptions.ReplaceExisting);
+                File.Move(From.FullName, tempName, MoveOptions.CopyAllowed | MoveOptions.WriteThrough | MoveOptions.ReplaceExisting);
             }
             else
             {
