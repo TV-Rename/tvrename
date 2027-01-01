@@ -1587,6 +1587,14 @@ public class ShowConfiguration : MediaConfiguration
         if (!IgnoreSeasons.Contains(s)) { IgnoreSeasons.Add(s); }
     }
 
+    internal static void MarkWholeSeasonAsSeen(ProcessedSeason season)
+    {
+        foreach (Episode epIdToAdd in season.Episodes.Values)
+        {
+            TVSettings.Instance.PreviouslySeenEpisodes.EnsureAdded(epIdToAdd);
+        }
+    }
+
     public CachedSeriesInfo? CachedShow => CachedData as CachedSeriesInfo;
 
     internal class EpisodeDenormalisations

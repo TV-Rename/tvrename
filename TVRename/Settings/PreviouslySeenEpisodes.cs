@@ -43,7 +43,7 @@ public class PreviouslySeenEpisodes : List<int>
         }
     }
 
-    public void EnsureAdded(ProcessedEpisode episode) => EnsureAdded(episode.EpisodeId);
+    public void EnsureAdded(Episode episode) => EnsureAdded(episode.EpisodeId);
 
     public bool Includes(Item item) => Includes(item.Episode);
 

@@ -2493,6 +2493,10 @@ public partial class UI : Form, IDialogParent
 
         showRightClickMenu.AddSeparator();
 
+        showRightClickMenu.Add("Mark as seen", async (_, _) => await MarkMovieAsSeen(si, cts));
+
+        showRightClickMenu.AddSeparator();
+
         showRightClickMenu.Add($"Scan {si.ShowName.InDoubleQuotes()}", async (_, _) => await RightMenuMovieScanAsync(si, TVSettings.ScanType.SingleShow));
         showRightClickMenu.Add($"Quick Scan {si.ShowName.InDoubleQuotes()}", async (_, _) => await RightMenuMovieScanAsync(si, TVSettings.ScanType.FastSingleShow));
 
@@ -2503,6 +2507,12 @@ public partial class UI : Form, IDialogParent
         }
 
         showRightClickMenu.Show(pt);
+    }
+
+    private async Task MarkMovieAsSeen(MovieConfiguration si, CancellationTokenSource cts)
+    {
+        si.MarkAsSeen();
+        await mDoc.MoviesAddedOrEditedAsync(false, false, WindowState == FormWindowState.Minimized, this, si, cts);
     }
 
     private async Task BuildshowRightClickMenuAsync(Point pt, ProcessedEpisode? ep, List<ShowConfiguration> sil, ProcessedSeason? seas)
@@ -2553,6 +2563,7 @@ public partial class UI : Form, IDialogParent
                 {
                     showRightClickMenu.Add("Ignore " + uiFullSeasonWord, async (_, _) => await IgnoreSeasonAsync(si, seas.SeasonNumber, new CancellationTokenSource()));
                 }
+                showRightClickMenu.Add("Mark all as seen", async (_, _) => await MarkAllSeen(si, seas, new CancellationTokenSource()));
             }
 
             if (ep != null)
@@ -2574,6 +2585,12 @@ public partial class UI : Form, IDialogParent
         }
 
         showRightClickMenu.Show(pt);
+    }
+
+    private async Task MarkAllSeen(ShowConfiguration si, ProcessedSeason season, CancellationTokenSource cts)
+    {
+        ShowConfiguration.MarkWholeSeasonAsSeen(season);
+        await ShowAddedOrEditedAsync(false, false, si, true, cts); 
     }
 
     private async Task AddEpisodesMenuAsync(ProcessedEpisode ep)

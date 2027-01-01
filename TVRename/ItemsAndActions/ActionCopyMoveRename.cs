@@ -10,10 +10,6 @@ using System.Security.AccessControl;
 
 namespace TVRename;
 
-
-
-
-
 public class ActionCopyMoveRename : ActionFileOperation
 {
     #region Op enum

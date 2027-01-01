@@ -330,4 +330,9 @@ public class MovieConfiguration : MediaConfiguration
 
         return x.Where(f => f.IsMovieFile()).Distinct();
     }
+
+    internal void MarkAsSeen()
+    {
+        TVSettings.Instance.PreviouslySeenMovies.EnsureAdded(this);
+    }
 }
