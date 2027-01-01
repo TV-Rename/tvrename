@@ -177,6 +177,10 @@ public static class API
                 {
                     Logger.Warn(sce.ErrorText());
                 }
+                catch (OperationCanceledException oce)
+                {
+                    Logger.Warn(oce);
+                }
                 catch (MediaNotFoundException mnfe)
                 {
                     Logger.Error($"Season Issue: {mnfe.ErrorText()}");
@@ -329,6 +333,11 @@ public static class API
         catch (SourceConsistencyException sce1)
         {
             Logger.Error(sce1);
+            si.Dirty = true;
+        }
+        catch (OperationCanceledException oce)
+        {
+            Logger.Warn(oce);
             si.Dirty = true;
         }
     }

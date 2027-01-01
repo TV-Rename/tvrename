@@ -40,7 +40,11 @@ internal class TmdbAccuracyCheck(LocalCache localCache)
         }
         catch (SourceConnectivityException)
         {
-            Issues.Add($"Failed to compare {si.Name} as we could not download the cachedSeries details.");
+            Issues.Add($"Failed to compare {si.Name} as we could not download the CachedMovieInfo details.");
+        }
+        catch (OperationCanceledException)
+        {
+            Issues.Add($"Failed to compare {si.Name} as we cancelled the download the CachedMovieInfo details.");
         }
     }
 
@@ -65,6 +69,10 @@ internal class TmdbAccuracyCheck(LocalCache localCache)
         catch (SourceConnectivityException)
         {
             Issues.Add($"Failed to compare {si.Name} as we could not download the cachedSeries details.");
+        }
+        catch (OperationCanceledException)
+        {
+            Issues.Add($"Failed to compare {si.Name} as we cancelled the download the cachedSeries details.");
         }
     }
 

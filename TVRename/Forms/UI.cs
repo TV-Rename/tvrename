@@ -3490,9 +3490,9 @@ public partial class UI : Form, IDialogParent
 
             FileHelper.RemoveDirectory(folderName);
         }
-        catch (OperationCanceledException e)
+        catch (OperationCanceledException)
         {
-            Logger.Warn($"Failed to remove {folderName} as operation was cancelled: {e.ErrorText()}");
+            Logger.Warn($"Failed to remove {folderName} as operation was cancelled.");
         }
         catch (System.IO.DirectoryNotFoundException e)
         {
@@ -5670,6 +5670,10 @@ public partial class UI : Form, IDialogParent
         catch (SourceConnectivityException ex)
         {
             Logger.Warn(ex);
+        }
+        catch (OperationCanceledException oce)
+        {
+            Logger.Warn(oce);
         }
         catch (SourceConsistencyException ex)
         {

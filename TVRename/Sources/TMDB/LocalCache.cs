@@ -202,6 +202,12 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
             LastErrorMessage = sce.Message;
             return false;
         }
+        catch (OperationCanceledException sce)
+        {
+            LOGGER.LogOperationCanceledException("Cancellation in EnsureMovieUpdatedAsync", sce);
+            LastErrorMessage = sce.Message;
+            return false;
+        }
         finally
         {
             SayNothing();

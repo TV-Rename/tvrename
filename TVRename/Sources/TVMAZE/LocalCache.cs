@@ -85,6 +85,11 @@ public class LocalCache : MediaCache, ITVSource
             LOGGER.Warn(conex.ErrorText());
             LastErrorMessage = conex.Message;
         }
+        catch (OperationCanceledException conex)
+        {
+            LOGGER.Warn(conex.ErrorText());
+            LastErrorMessage = conex.Message;
+        }
         catch (SourceConsistencyException sce)
         {
             LOGGER.Error(sce.ErrorText());
@@ -130,21 +135,31 @@ public class LocalCache : MediaCache, ITVSource
             }
 
             this.AddSeriesToCache(downloadedSi);
+
+            return true;
         }
         catch (SourceConnectivityException conex)
         {
             LOGGER.Warn(conex.ErrorText());
             LastErrorMessage = conex.Message;
-            return true;
+            return false;
+        }
+        catch (OperationCanceledException conex)
+        {
+            LOGGER.Warn(conex.ErrorText());
+            LastErrorMessage = conex.Message;
+            return false;
         }
         catch (SourceConsistencyException sce)
         {
             LOGGER.Error(sce.ErrorText());
             LastErrorMessage = sce.Message;
-            return true;
+            return false;
         }
-        SayNothing();
-        return true;
+        finally
+        {
+            SayNothing();
+        }
     }
 
     public override async Task<bool> GetUpdatesAsync(DownloadProgressStatus? p, IEnumerable<ISeriesSpecifier> ss, bool showErrorMsgBox, CancellationToken cts)

@@ -250,6 +250,10 @@ public abstract partial class CodeFinder : UserControl
         {
             Logger.Warn(scx);
         }
+        catch (OperationCanceledException ex)
+        {
+            Logger.Warn(ex);
+        }
         DoFind(true);
     }
 

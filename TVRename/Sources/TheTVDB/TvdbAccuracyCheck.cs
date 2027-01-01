@@ -68,6 +68,10 @@ internal class TvdbAccuracyCheck
         {
             Issues.Add($"Failed to compare {si.Name} as it no longer exists on TVDB {si.TvdbId}.");
         }
+        catch (OperationCanceledException oce)
+        {
+            Logger.LogOperationCanceledException($"Operation was cancelled (ServerAccuracyCheckAsync)", oce);
+        }
     }
 
     public async Task ServerAccuracyCheckAsync(CachedSeriesInfo si, IProgress<DownloadProgressReport>? p, CancellationToken token)
@@ -106,6 +110,10 @@ internal class TvdbAccuracyCheck
         catch (MediaNotFoundException)
         {
             Issues.Add($"Failed to compare {si.Name} as it no longer exists on TVDB {si.TvdbId}.");
+        }
+        catch (OperationCanceledException oce)
+        {
+            Logger.LogOperationCanceledException($"Operation was cancelled (ServerAccuracyCheckAsync)", oce);
         }
 
         void TvShowAccuracyCheck(CachedSeriesInfo testSi, CachedSeriesInfo newSi)

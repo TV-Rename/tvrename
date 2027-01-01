@@ -190,6 +190,12 @@ public class LocalCache : MediaCache, ITVSource, IMovieSource
             cachedSeriesInfo.Dirty = true;
             return false;
         }
+        catch (OperationCanceledException oce)
+        {
+            cachedSeriesInfo.Dirty = true;
+            LOGGER.Warn(oce);
+            return false;
+        }
         finally
         {
             SayNothing();
@@ -220,6 +226,11 @@ public class LocalCache : MediaCache, ITVSource, IMovieSource
             LastErrorMessage = $"Failed to login to TVDB: {e.Message}: {e.InnerException?.Message}";
             HandleConnectionIssue(showErrorMsgBox, e);
         }
+        catch (OperationCanceledException e)
+        {
+            LastErrorMessage = $"Cancelled login to TVDB: {e.Message}: {e.InnerException?.Message}";
+        }
+
         finally
         {
             SayNothing();
@@ -259,6 +270,12 @@ public class LocalCache : MediaCache, ITVSource, IMovieSource
         {
             LastErrorMessage = $"Failed to Reconnect to TVDB: {e.Message}: {e.InnerException?.Message}";
             HandleConnectionIssue(showErrorMsgBox, e);
+        }
+        catch (OperationCanceledException e)
+        {
+            LastErrorMessage = $"Operation cancelled whilst Reconnecting to TVDB: {e.Message}: {e.InnerException?.Message}";
+            HandleConnectionIssue(showErrorMsgBox, e);
+            LOGGER.LogOperationCanceledException(LastErrorMessage, e);
         }
         finally
         {
@@ -379,6 +396,14 @@ public class LocalCache : MediaCache, ITVSource, IMovieSource
             LOGGER.Warn(conex.ErrorText());
             LastErrorMessage = conex.Message;
             HandleConnectionIssue(showErrorMsgBox, conex);
+            SayNothing();
+            return false;
+        }
+        catch (OperationCanceledException e)
+        {
+            LastErrorMessage = $"Operation cancelled whilst Reconnecting to TVDB: {e.Message}: {e.InnerException?.Message}";
+            HandleConnectionIssue(showErrorMsgBox, e);
+            LOGGER.LogOperationCanceledException(LastErrorMessage, e);
             SayNothing();
             return false;
         }
@@ -654,6 +679,14 @@ public class LocalCache : MediaCache, ITVSource, IMovieSource
             SayNothing();
             return null;
         }
+        catch (OperationCanceledException ex)
+        {
+            LOGGER.Warn(ex);
+            LastErrorMessage = ex.Message;
+            HandleConnectionIssue(showErrorMsgBox, ex);
+            SayNothing();
+            return null;
+        }
 
         Series.TryGetValue(code.TvdbId.Value, out CachedSeriesInfo? returnValue);
         SayNothing();
@@ -752,6 +785,12 @@ public class LocalCache : MediaCache, ITVSource, IMovieSource
         catch (SourceConsistencyException sce)
         {
             LOGGER.Error(sce.ErrorText());
+            LastErrorMessage = sce.Message;
+            return false;
+        }
+        catch (OperationCanceledException sce)
+        {
+            LOGGER.LogOperationCanceledException("EnsureMovieUpdatedAsync Cancelled", sce);
             LastErrorMessage = sce.Message;
             return false;
         }
@@ -855,6 +894,10 @@ public class LocalCache : MediaCache, ITVSource, IMovieSource
                 {
                     LOGGER.Error($"Searcing for {text} may be compromised as got an error from the API", ex);
                 }
+                catch (OperationCanceledException ex)
+                {
+                    LOGGER.Warn($"Searcing for {text} may be compromised as query was cancelled", ex);
+                }
             }
         }
 
@@ -880,6 +923,10 @@ public class LocalCache : MediaCache, ITVSource, IMovieSource
         catch (SourceConsistencyException ex)
         {
             LOGGER.Error($"Searcing for {text} may be compromised as got an error from the API", ex);
+        }
+        catch (OperationCanceledException oce)
+        {
+            LOGGER.LogOperationCanceledException($"Searcing for {text} may be compromised as we cancelled the API call", oce);
         }
     }
 
@@ -935,12 +982,14 @@ public class LocalCache : MediaCache, ITVSource, IMovieSource
 
             HandleConnectionIssue(showErrroMsgBox, e);
         }
-
+        catch (OperationCanceledException oce)
         {
-            Movies.TryGetValue(tvdbId.TvdbId.Value, out CachedMovieInfo? returnValue);
-            SayNothing();
-            return returnValue;
+            LOGGER.LogOperationCanceledException($"Operation was cancelled (DownloadMovieNowAsync)", oce);
         }
+
+        Movies.TryGetValue(tvdbId.TvdbId.Value, out CachedMovieInfo? returnValue);
+        SayNothing();
+        return returnValue;
     }
 
     TVDoc.ProviderType IMovieSource.SourceProvider() => Provider();

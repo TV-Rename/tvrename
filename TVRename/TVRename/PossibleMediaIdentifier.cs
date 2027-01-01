@@ -371,6 +371,10 @@ class IdentifyFromNFOFiles : PossibleMediaIdentifier, IPossibleTVShowIdentifier,
         {
             Logger.Error(ex, $"Could not match the possible movie: {movie}");
         }
+        catch (OperationCanceledException oce)
+        {
+            Logger.LogOperationCanceledException($"Cancelled Download of: {movie}", oce);
+        }
         catch (GeneralHttpException ex)
         {
             Logger.Error(ex, $"Could not match the possible movie: {movie}");
@@ -397,6 +401,10 @@ class IdentifyFromNFOFiles : PossibleMediaIdentifier, IPossibleTVShowIdentifier,
         catch (SourceConnectivityException ex)
         {
             Logger.Warn($"Could not match the possible movie (SourceConnectivityException: {ex.Message}): {movie}");
+        }
+        catch (OperationCanceledException oce)
+        {
+            Logger.LogOperationCanceledException($"Cancelled Download of: {movie}", oce);
         }
         catch (SourceConsistencyException ex)
         {
@@ -449,6 +457,10 @@ class IdentifyFromNFOFiles : PossibleMediaIdentifier, IPossibleTVShowIdentifier,
         catch (SourceConsistencyException ex)
         {
             Logger.Error(ex, $"Could not match the possible movie: {movie}");
+        }
+        catch (OperationCanceledException oce)
+        {
+            Logger.LogOperationCanceledException($"Cancelled Download of: {movie}", oce);
         }
         catch (GeneralHttpException ex)
         {
