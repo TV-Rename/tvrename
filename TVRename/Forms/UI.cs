@@ -5821,11 +5821,20 @@ public static class TvWebExtensions
             {
                 web.BeginInvoke((MethodInvoker)delegate { SetWeb(web, a); });
             };
+            return;
         }
 
         try
         {
-            a();
+            using IFrame? frame = web.GetMainFrame();
+            if (frame is { IsValid: true })
+            {
+                a();
+            }
+        }
+        catch (Exception ex) when (ex.Message.Contains("underlying frame is no longer valid"))
+        {
+            Logger.Warn(ex, "Frame became invalid while updating the information pane.");
         }
         catch (COMException ex)
         {
@@ -5835,9 +5844,12 @@ public static class TvWebExtensions
         catch (Exception ex)
         {
             //Fail gracefully - no RHS episode guide is not too big of a problem.
-            Logger.Error(ex);
+            Logger.Error(ex, "Could not update UI for the show/cachedSeries/movie information pane");
         }
-        web.Update();
+        if (!web.IsDisposed)
+        {
+            web.Update();
+        }
     }
 
     public static void SetSimpleHtmlBody(this ChromiumWebBrowser web, string message)
@@ -5855,7 +5867,7 @@ public static class TvWebExtensions
         SetWeb(web,
             () =>
             {
-                web.LoadHtml(body,true);
+                web.LoadHtml(body, true);
             });
     }
 
