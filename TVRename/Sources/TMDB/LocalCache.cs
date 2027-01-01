@@ -1747,6 +1747,11 @@ public class LocalCache : MediaCache, IMovieSource, ITVSource
                 // ReSharper disable once ThrowFromCatchWithNoInnerException
                 throw new SourceConnectivityException(errorMessage, ex);
             }
+            catch (OperationCanceledException ex)
+            {
+                SayNothing();
+                LastErrorMessage = ex.Message;
+            }
             catch (Exception e)
             {
                 LOGGER.Error(e, errorMessage);
