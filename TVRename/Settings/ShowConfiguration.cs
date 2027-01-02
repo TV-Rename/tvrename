@@ -1582,6 +1582,26 @@ public class ShowConfiguration : MediaConfiguration
         }
     }
 
+    internal async Task AddManualFoldersAsync(Dictionary<int, List<string>> newFolders)
+    {
+        if (AutoAddNewSeasons() && !ManualFoldersReplaceAutomatic)
+        {
+            //Keep the automatic folder for any season that already uses both
+            foreach ((int season, List<string> folders) in await AllExistngFolderLocationsAsync())
+            {
+                if (ManualFolderLocations.ContainsKey(season))
+                {
+                    ManualFolderLocations[season] = folders;
+                }
+            }
+
+            //Otherwise a scan creates the automatic folder too and moves the episodes into it
+            ManualFoldersReplaceAutomatic = true;
+        }
+
+        newFolders.ForEach(MergeManualFolderLocation);
+    }
+
     public void IgnoreSeason(int s)
     {
         if (!IgnoreSeasons.Contains(s)) { IgnoreSeasons.Add(s); }

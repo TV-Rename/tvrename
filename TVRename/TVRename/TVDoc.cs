@@ -2452,22 +2452,17 @@ public class TVDoc : IDisposable, IAsyncDisposable
         if (newId.HasValue)
         {
             found = new ShowConfiguration(newId.Value, ai.Provider);
+            UpdateIdsFromCache(found);
+
+            //We may already have it under another provider's id
+            ShowConfiguration? existing = TvLibrary.GetShowItem(found);
+            if (existing is not null)
+            {
+                return existing;
+            }
+
+            found.AutoAddFolderBase = string.Empty;
             await AddAsync(found.AsList(), true);
-
-            found.AutoAddFolderBase = ai.FolderName;
-
-            if (ai.HasSeasonFoldersGuess)
-            {
-                found.AutoAddType = ai.SeasonFolderFormat == TVSettings.Instance.SeasonFolderFormat
-                    ? ShowConfiguration.AutomaticFolderType.libraryDefaultFolderFormat
-                    : ShowConfiguration.AutomaticFolderType.customFolderFormat;
-
-                found.AutoAddCustomFolderFormat = ai.SeasonFolderFormat;
-            }
-            else
-            {
-                found.AutoAddType = ShowConfiguration.AutomaticFolderType.baseOnly;
-            }
         }
         return found;
     }
