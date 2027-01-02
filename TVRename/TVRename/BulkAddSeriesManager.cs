@@ -147,6 +147,11 @@ public class BulkAddSeriesManager(TVDoc doc)
                 return (false, subDirectories);
             }
 
+            if (TVSettings.Instance.BulkAddCompareNoVideoFolders && hasSeasonFolders && !await di2.HasFilmFilesInSubAsync())
+            {
+                return (false, subDirectories);
+            }
+
             if (TVSettings.Instance.BulkAddIgnoreRecycleBin && di2.IsRecycleBin())
             {
                 return (false, subDirectories);

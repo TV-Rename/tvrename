@@ -126,6 +126,10 @@ public static class FileHelper
     {
         return (await directory.GetFilesAsync("*", System.IO.SearchOption.TopDirectoryOnly)).Any(file => file.IsMovieFile());
     }
+    public static async Task<bool> HasFilmFilesInSubAsync(this DirectoryInfo directory)
+    {
+        return (await directory.GetFilesAsync("*", System.IO.SearchOption.AllDirectories)).Any(file => file.IsMovieFile());
+    }
 
     private static bool CanDelete(FileInfo fi, TVSettings.TidySettings settings)
     {
