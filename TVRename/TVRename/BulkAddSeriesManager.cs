@@ -136,6 +136,11 @@ public class BulkAddSeriesManager(TVDoc doc)
                 return (false, null);
             }
 
+            if (hasSeasonFolders && await AllSeasonFoldersInUseAsync(subDirectories))
+            {
+                return (true, null);
+            }
+
             bool hasSubFolders = subDirectories.Length > 0;
             if (hasSubFolders && !hasSeasonFolders)
             {
@@ -214,6 +219,24 @@ public class BulkAddSeriesManager(TVDoc doc)
         return false;
     }
 
+    private async Task<bool> AllSeasonFoldersInUseAsync(DirectoryInfo[] subDirectories)
+    {
+        HashSet<string> manualFolders = mDoc.TvLibrary.Shows
+            .SelectMany(si => si.ManualFolderLocations.Values.SelectMany(folders => folders))
+            .Select(folder => folder.TrimSlash())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        if (!subDirectories.Any(subDir => manualFolders.Contains(subDir.FullName)))
+        {
+            return false;
+        }
+
+        //Any empty season folders don't matter
+        return !await subDirectories
+            .Where(subDir => SeasonNumber(subDir).HasValue && !manualFolders.Contains(subDir.FullName))
+            .AnyAsync(subDir => subDir.HasFilmFilesAsync());
+    }
+
     private async Task CheckFolderForShowsAsync(IProgress<ScanProgressReport>? handler, DirectoryInfo di, bool fullLogging, bool showErrorMsgBox, CancellationToken token)
     {
         if (!di.Exists)
@@ -267,49 +290,37 @@ public class BulkAddSeriesManager(TVDoc doc)
 
     public async Task AddAllToMyShowsAsync(UI ui, CancellationTokenSource cts)
     {
-        List<ShowConfiguration> shows = await AddToLibraryAsync(AddItems.Where(ai => ai.CodeKnown));
+        List<ShowConfiguration> shows = await AddToLibraryAsync([.. AddItems.Where(ai => ai.CodeKnown)]);
 
         await mDoc.TvAddedOrEditedAsync(true, false, false, ui, shows, cts);
         AddItems.Clear();
     }
 
-    private async Task<List<ShowConfiguration>> AddToLibraryAsync(IEnumerable<PossibleNewTvShow> ais)
+    private async Task<List<ShowConfiguration>> AddToLibraryAsync(List<PossibleNewTvShow> ais)
     {
         List<ShowConfiguration> touchedShows = [];
         foreach (PossibleNewTvShow ai in ais)
         {
             // see if there is a matching show item
-            ShowConfiguration? found = mDoc.TvLibrary.GetShowItem(ai);
+            ShowConfiguration? found = mDoc.TvLibrary.GetShowItem(ai) ?? await mDoc.AddShowItem(ai);
 
             if (found is null)
             {
-                ShowConfiguration? newId = await mDoc.AddShowItem(ai);
-
-                if (newId is null)
-                {
-                    Logger.Warn($"Could not add {ai} as no ids could be found.");
-                    continue;
-                }
-
-                touchedShows.Add(newId);
-                mDoc.Stats().AutoAddedShows++;
+                Logger.Warn($"Could not add {ai} as no ids could be found.");
                 continue;
             }
 
-            //We have a merge situation.... we assume the new one is better
-            found.AutoAddFolderBase = ai.FolderName;
+            List<FileInfo> currentEpisodes = await EpisodesOnDiskAsync(found);
 
-            if (ai.HasSeasonFoldersGuess)
+            if (currentEpisodes.Count == 0)
             {
-                found.AutoAddType = ai.SeasonFolderFormat == TVSettings.Instance.SeasonFolderFormat
-                    ? ShowConfiguration.AutomaticFolderType.libraryDefaultFolderFormat
-                    : ShowConfiguration.AutomaticFolderType.customFolderFormat;
-
-                found.AutoAddCustomFolderFormat = ai.SeasonFolderFormat;
+                //New show, or there is nothing left in the old folder
+                UseAsBaseFolder(found, ai);
             }
-            else
+            else if (!await AddSeasonFoldersAsync(found, ai, SeasonsIn(currentEpisodes, found)))
             {
-                found.AutoAddType = ShowConfiguration.AutomaticFolderType.baseOnly;
+                Logger.Warn($"Nothing to add to {found.ShowName} from {ai.FolderName}.");
+                continue;
             }
 
             touchedShows.Add(found);
@@ -318,6 +329,124 @@ public class BulkAddSeriesManager(TVDoc doc)
 
         return touchedShows;
     }
+
+    private static void UseAsBaseFolder(ShowConfiguration show, PossibleNewTvShow ai)
+    {
+        show.AutoAddFolderBase = ai.FolderName;
+
+        if (ai.HasSeasonFoldersGuess)
+        {
+            show.AutoAddType = ai.SeasonFolderFormat == TVSettings.Instance.SeasonFolderFormat
+                ? ShowConfiguration.AutomaticFolderType.libraryDefaultFolderFormat
+                : ShowConfiguration.AutomaticFolderType.customFolderFormat;
+
+            show.AutoAddCustomFolderFormat = ai.SeasonFolderFormat;
+        }
+        else
+        {
+            show.AutoAddType = ShowConfiguration.AutomaticFolderType.baseOnly;
+        }
+    }
+
+    private async Task<bool> AddSeasonFoldersAsync(ShowConfiguration show, PossibleNewTvShow ai, HashSet<int> currentSeasons)
+    {
+        Dictionary<int, List<string>> newFolders = [];
+
+        foreach ((int season, string folder) in await SeasonFoldersAsync(show, ai))
+        {
+            if (show.ManualFolderLocations.TryGetValue(season, out List<string>? current) && current.Contains(folder))
+            {
+                continue;
+            }
+
+            if (!currentSeasons.Add(season))
+            {
+                //With a season in 2 folders each scan moves episodes from one to the other
+                Logger.Warn($"Not adding {folder} to {show.ShowName} as it already has episodes for season {season}.");
+                continue;
+            }
+
+            Logger.Info($"Adding {folder} to {show.ShowName} as an additional folder for season {season}.");
+            newFolders[season] = [folder];
+        }
+
+        if (newFolders.Count == 0)
+        {
+            return false;
+        }
+
+        await show.AddManualFoldersAsync(newFolders);
+        return true;
+    }
+
+    private async Task<List<(int season, string folder)>> SeasonFoldersAsync(ShowConfiguration show, PossibleNewTvShow ai)
+    {
+        DirectoryInfo di = new(ai.FolderName);
+
+        if (!ai.HasSeasonFoldersGuess)
+        {
+            return [.. SeasonsIn(await di.GetFilesAsync(), show).Select(season => (season, ai.FolderName))];
+        }
+
+        List<(int season, string folder)> folders = [];
+        foreach (DirectoryInfo subDir in await di.GetDirectoriesAsync())
+        {
+            if (SeasonNumber(subDir) is int season && await subDir.HasFilmFilesAsync())
+            {
+                folders.Add((season, subDir.FullName));
+            }
+        }
+
+        return folders;
+    }
+
+    private int? SeasonNumber(DirectoryInfo folder)
+    {
+        if (folder.Name.Equals(TVSettings.Instance.SpecialsFolderName, StringComparison.OrdinalIgnoreCase))
+        {
+            return 0;
+        }
+
+        foreach (string sw in mDoc.TvLibrary.SeasonWords())
+        {
+            Match m = Regex.Match(folder.Name, $@"(?<![^\W_]){Regex.Escape(sw)}\s*(?<number>\d+)$", RegexOptions.IgnoreCase);
+            if (m.Success && int.TryParse(m.Groups["number"].Value, out int season))
+            {
+                return season;
+            }
+        }
+
+        return null;
+    }
+
+    private static async Task<List<FileInfo>> EpisodesOnDiskAsync(ShowConfiguration show)
+    {
+        DirFilesCache dfc = new();
+        List<FileInfo> files = [];
+
+        foreach (string folder in show.ManualFolderLocations.Values.SelectMany(folders => folders))
+        {
+            files.AddRange(await dfc.GetFilesAsync(folder));
+        }
+
+        if (show.AutoAddNewSeasons() && show.AutoAddFolderBase.HasValue())
+        {
+            files.AddRange(await dfc.GetFilesAsync(show.AutoAddFolderBase));
+
+            //One at a time, so a folder we can't read doesn't hide the others
+            foreach (DirectoryInfo subDir in await new DirectoryInfo(show.AutoAddFolderBase).GetDirectoriesAsync())
+            {
+                files.AddRange(await dfc.GetFilesIncludeSubDirs(subDir.FullName));
+            }
+        }
+
+        return [.. files.Where(file => file.IsMovieFile())];
+    }
+
+    private HashSet<int> SeasonsIn(IEnumerable<FileInfo> files, ShowConfiguration show) =>
+        [.. files.Where(file => file.IsMovieFile())
+            .Select(file => new Utility.FileMatcher().Match(file, show).FoundSeason ?? SeasonNumber(file.Directory))
+            .OfType<int>()];
 
     public async Task CheckFoldersAsync(IProgress<ScanProgressReport>? handler, bool detailedLogging, bool showErrorMsgBox, CancellationToken token)
     {
