@@ -894,20 +894,14 @@ public static class FileHelper
         {
             if (SameDrive(From, To))
             {
-                // Copying the temp file into the correct name is very quick, so no progress reporting
-                File.Move(From.FullName, tempName, MoveOptions.CopyAllowed | MoveOptions.WriteThrough | MoveOptions.ReplaceExisting);
+                FileSystemMoveCopy(From, progress, tempName);
             }
             else
             {
                 // This step could be slow, so report progress
                 if (TVSettings.Instance.DeferCopyToFileSystem)
                 {
-                    CallBackMapper x = new(progress);
-                    CopyMoveResult moveResult = File.Move(From.FullName, tempName, MoveOptions.CopyAllowed | MoveOptions.WriteThrough | MoveOptions.ReplaceExisting, x.CopyProgressCallback, null);
-                    if (moveResult.ErrorCode != 0)
-                    {
-                        throw new ActionFailedException(moveResult.ErrorMessage);
-                    }
+                    FileSystemMoveCopy(From, progress, tempName);
                 }
                 else
                 {
@@ -928,6 +922,16 @@ public static class FileHelper
 
             // Copying the temp file into the correct name is very quick, so no progress reporting
             File.Move(tempName, To.FullName, MoveOptions.ReplaceExisting);
+        }
+    }
+
+    private static void FileSystemMoveCopy(FileInfo From, IProgress<CopyMoveProgress>? progress, string tempName)
+    {
+        CallBackMapper x = new(progress);
+        CopyMoveResult moveResult = File.Move(From.FullName, tempName, MoveOptions.CopyAllowed | MoveOptions.WriteThrough | MoveOptions.ReplaceExisting, x.CopyProgressCallback, null);
+        if (moveResult.ErrorCode != 0)
+        {
+            throw new ActionFailedException(moveResult.ErrorMessage);
         }
     }
 
