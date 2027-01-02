@@ -48,9 +48,14 @@ public partial class RecoverXml : Form
         }
     }
 
+    private void SelectDefaults()
+    {
+        throw new NotImplementedException();
+    }
+
     private void RecoverXML_Load(object sender, EventArgs e)
     {
-        Setup(lbSettings, "Default settings", settingsList);
+        Setup(lbSettings, "Revert Settings", settingsList);
         Setup(lbTVDB, "No Cache", availableTvDbFiles);
         Setup(lbTvMaze, "No Cache", availableTvMazeFiles);
         Setup(lbTMDB, "No Cache", availableTmdbFiles);
@@ -58,15 +63,20 @@ public partial class RecoverXml : Form
 
     private static void Setup(ListBox lb, string defaultValue, IReadOnlyCollection<FileInfo> files)
     {
-        lb.Items.Add(defaultValue);
+        lb.SelectedIndex = lb.Items.Add(defaultValue);
+
+        FileInfo? bestFile = GetMostRecentNormalFile(files);
         if (files.IsAny())
         {
             foreach (FileInfo fi in files)
             {
-                lb.Items.Add($"{fi.LastWriteTime:g} - ({fi.Length.GBMB()})");
-            }
+                int id = lb.Items.Add($"{fi.LastWriteTime:g} - ({fi.Length.GBMB()})");
 
-            lb.SelectedIndex = 0;
+                if (fi == bestFile)
+                {
+                    lb.SelectedIndex = id;
+                }
+            }
         }
     }
 
@@ -97,7 +107,47 @@ public partial class RecoverXml : Form
         Close();
     }
 
-    private void label5_Click(object sender, EventArgs e)
+
+    public static FileInfo? GetMostRecentNormalFile(IEnumerable<FileInfo> files, double iqrMultiplier = 2)
     {
+        var fileList = files.Where(f => f.Exists).ToList();
+
+        if (fileList.Count == 0)
+            return null;
+
+        // With fewer than 4 files, statistical quartiles aren't meaningful;
+        // fall back to simply returning the most recent file.
+        if (fileList.Count < 4)
+            return fileList.OrderByDescending(f => f.LastWriteTimeUtc).First();
+
+        // 1. Sort sizes ascending to calculate quartiles
+        var sortedSizes = fileList.Select(f => f.Length).OrderBy(s => s).ToList();
+
+        // 2. Find Q1 (25th percentile) and Q3 (75th percentile)
+        double q1 = GetPercentile(sortedSizes, 0.25);
+        double q3 = GetPercentile(sortedSizes, 0.75);
+        double iqr = q3 - q1;
+
+        // 3. Define normal bounds
+        double lowerBound = q1 - (iqrMultiplier * iqr);
+        double upperBound = q3 + (iqrMultiplier * iqr);
+
+        // 4. Filter out outliers and return the most recent file
+        return fileList
+            .Where(f => f.Length >= lowerBound && f.Length <= upperBound)
+            .OrderByDescending(f => f.LastWriteTimeUtc)
+            .FirstOrDefault();
+    }
+    private static double GetPercentile(IReadOnlyList<long> sortedValues, double percentile)
+    {
+        double index = percentile * (sortedValues.Count - 1);
+        int lowerIndex = (int)Math.Floor(index);
+        int upperIndex = (int)Math.Ceiling(index);
+
+        if (lowerIndex == upperIndex)
+            return sortedValues[lowerIndex];
+
+        double weight = index - lowerIndex;
+        return sortedValues[lowerIndex] * (1 - weight) + sortedValues[upperIndex] * weight;
     }
 }
