@@ -274,14 +274,24 @@ public class BulkAddSeriesManager(TVDoc doc)
         foreach (PossibleNewTvShow ai in ais)
         {
             // see if there is a matching show item
-            ShowConfiguration? found = mDoc.TvLibrary.GetShowItem(ai) ?? await mDoc.AddShowItem(ai);
+            ShowConfiguration? found = mDoc.TvLibrary.GetShowItem(ai);
 
-            if(found is null)
+            if (found is null)
             {
-                Logger.Warn($"Could not add {ai} as no ids could be found.");
+                ShowConfiguration? newId = await mDoc.AddShowItem(ai);
+
+                if (newId is null)
+                {
+                    Logger.Warn($"Could not add {ai} as no ids could be found.");
+                    continue;
+                }
+
+                touchedShows.Add(newId);
+                mDoc.Stats().AutoAddedShows++;
                 continue;
             }
 
+            //We have a merge situation.... we assume the new one is better
             found.AutoAddFolderBase = ai.FolderName;
 
             if (ai.HasSeasonFoldersGuess)

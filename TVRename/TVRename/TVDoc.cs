@@ -2453,6 +2453,21 @@ public class TVDoc : IDisposable, IAsyncDisposable
         {
             found = new ShowConfiguration(newId.Value, ai.Provider);
             await AddAsync(found.AsList(), true);
+
+            found.AutoAddFolderBase = ai.FolderName;
+
+            if (ai.HasSeasonFoldersGuess)
+            {
+                found.AutoAddType = ai.SeasonFolderFormat == TVSettings.Instance.SeasonFolderFormat
+                    ? ShowConfiguration.AutomaticFolderType.libraryDefaultFolderFormat
+                    : ShowConfiguration.AutomaticFolderType.customFolderFormat;
+
+                found.AutoAddCustomFolderFormat = ai.SeasonFolderFormat;
+            }
+            else
+            {
+                found.AutoAddType = ShowConfiguration.AutomaticFolderType.baseOnly;
+            }
         }
         return found;
     }
