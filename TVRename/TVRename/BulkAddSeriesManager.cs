@@ -38,7 +38,7 @@ public class BulkAddSeriesManager(TVDoc doc)
                 if (await identifier.IdentifyAsync(ai, showErrorMsgBox, token) is (TVDoc.ProviderType type, int code))
                 {
                     ai.UpdateId(code, type);
-                    Logger.Info($"BULK ADD AUTO ID: identified {ai.Name} ({ai.FolderName}) based on {identifier.GetType().Name} which we looked up to get {code}");
+                    Logger.Info($"BULK ADD AUTO ID: identified '{ai}' based on {identifier.GetType().Name} which we looked up to get {code}");
 
                     CachedSeriesInfo? cachedSeries = await TVDoc.UpdatePossibleShow(ai, showErrorMsgBox, token);
                     if (cachedSeries != null)

@@ -77,4 +77,9 @@ public class PossibleNewTvShow(DirectoryInfo directory, bool seasonFolders, stri
     {
         return directory.EnumerateFiles(fileName);
     }
+
+    public override string ToString()
+    {
+        return $"Possible New TV Show: {Name} ({FolderName} Hint:{RefinedHint} Provider:{SourceProvider.PrettyPrint()}:{ProviderCode}";
+    }
 }
