@@ -33,7 +33,9 @@ public partial class RecoverXml : Form
     public FileInfo? SettingsFile;
     private readonly FileInfo[] settingsList;
 
-    public RecoverXml(string? hint)
+    private FileInfo? FailedToLoadFile;
+
+    public RecoverXml(string? hint, FileInfo? recoverFile)
     {
         InitializeComponent();
         this.UpdateColorControls();
@@ -46,11 +48,8 @@ public partial class RecoverXml : Form
         {
             lbHint.Text = hint + "\r\n ";
         }
-    }
 
-    private void SelectDefaults()
-    {
-        throw new NotImplementedException();
+        FailedToLoadFile = recoverFile;
     }
 
     private void RecoverXML_Load(object sender, EventArgs e)
@@ -61,7 +60,7 @@ public partial class RecoverXml : Form
         Setup(lbTMDB, "No Cache", availableTmdbFiles);
     }
 
-    private static void Setup(ListBox lb, string defaultValue, IReadOnlyCollection<FileInfo> files)
+    private void Setup(ListBox lb, string defaultValue, IReadOnlyCollection<FileInfo> files)
     {
         lb.SelectedIndex = lb.Items.Add(defaultValue);
 
@@ -72,7 +71,7 @@ public partial class RecoverXml : Form
             {
                 int id = lb.Items.Add($"{fi.LastWriteTime:g} - ({fi.Length.GBMB()})");
 
-                if (fi == bestFile)
+                if (!(fi == FailedToLoadFile) && lb.SelectedIndex <= 0)
                 {
                     lb.SelectedIndex = id;
                 }

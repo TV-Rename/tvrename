@@ -8,8 +8,6 @@
 
 using Polly;
 using Polly.Retry;
-using System.Web.Services.Description;
-using TMDbLib.Objects.Exceptions;
 using TVRename;
 
 namespace TVRename;
@@ -18,6 +16,7 @@ internal static class CachePersistor
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     public static string? LoadErr;
+    public static FileInfo? ErrorFile;
 
     private static void RotateCacheFiles(FileInfo cacheFile)
     {
@@ -205,6 +204,7 @@ internal static class CachePersistor
         {
             Logger.Warn(e, "Problem on Startup loading File");
             LoadErr = loadFrom.Name + " : " + e.Message;
+            ErrorFile = loadFrom;
             return false;
         }
     }
@@ -234,6 +234,7 @@ internal static class CachePersistor
         {
             Logger.Warn(e, "Problem on Startup loading File");
             LoadErr = loadFrom.Name + " : " + e.Message;
+            ErrorFile = loadFrom;
             return false;
         }
     }

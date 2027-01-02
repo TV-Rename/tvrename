@@ -54,6 +54,7 @@ public class TVDoc : IDisposable, IAsyncDisposable
     private readonly List<ShowConfiguration> forceShowsScan = [];
 
     public string? LoadErr;
+    public FileInfo? ErrorFile;
     public readonly bool LoadOk;
     private bool mDirty;
 
@@ -666,12 +667,14 @@ public class TVDoc : IDisposable, IAsyncDisposable
             if (x.Name.LocalName != "TVRename")
             {
                 LoadErr = from.Name + " : Not a TVRename settings file";
+                ErrorFile = from;
                 return false;
             }
 
             if (x.Attribute("Version")?.Value != "2.1")
             {
                 LoadErr = from.Name + " : Incompatible version";
+                ErrorFile = from;
                 return false;
             }
 
@@ -703,6 +706,7 @@ public class TVDoc : IDisposable, IAsyncDisposable
         {
             Logger.Warn(e, "Problem on Startup loading File");
             LoadErr = from.Name + " : " + e.Message;
+            ErrorFile = from;
             return false;
         }
 

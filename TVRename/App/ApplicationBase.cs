@@ -122,6 +122,7 @@ internal class ApplicationBase : WindowsFormsApplicationBase
     {
         bool recover = false;
         string recoverText = string.Empty;
+        FileInfo? recoverFile = null;
 
         // Check arguments for forced recover
         if (commandLineArgs.ForceRecover)
@@ -142,7 +143,7 @@ internal class ApplicationBase : WindowsFormsApplicationBase
         {
             if (recover) // Recovery required, prompt user
             {
-                RecoverXml recoveryForm = new(recoverText);
+                RecoverXml recoveryForm = new(recoverText, recoverFile);
 
                 if (recoveryForm.ShowDialog() == DialogResult.OK)
                 {
@@ -187,13 +188,16 @@ internal class ApplicationBase : WindowsFormsApplicationBase
 
             // Set recover message
             recoverText = string.Empty;
+            recoverFile = null;
             if (!createdDoc.LoadOk && !string.IsNullOrEmpty(createdDoc.LoadErr))
             {
                 recoverText = createdDoc.LoadErr;
+                recoverFile = createdDoc.ErrorFile;
             }
             else if (!(TheTVDB.LocalCache.Instance.LoadOk && TMDB.LocalCache.Instance.LoadOk && TVmaze.LocalCache.Instance.LoadOk)  && !string.IsNullOrEmpty(CachePersistor.LoadErr))
             {
                 recoverText = CachePersistor.LoadErr;
+                recoverFile = CachePersistor.ErrorFile;
             }
         } while (recover);
 
